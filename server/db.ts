@@ -23,7 +23,7 @@ export type Db = ReturnType<typeof openDb>;
 
 function migrate(db: Database.Database) {
   const version = db.pragma("user_version", { simple: true }) as number;
-  if (version > 5) throw new Error(`Database schema ${version} is newer than this app`);
+  if (version > 6) throw new Error(`Database schema ${version} is newer than this app`);
   db.transaction(() => {
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
@@ -126,6 +126,32 @@ function migrate(db: Database.Database) {
     CREATE UNIQUE INDEX idx_publications_slot ON publications(planned_date, slot_id)
       WHERE slot_id IS NOT NULL AND status != 'cancelled' AND deleted_at IS NULL;
   `);
-  if (version < 5) db.pragma("user_version = 5");
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS money_accounts (
+      id TEXT PRIMARY KEY, name TEXT NOT NULL, currency TEXT NOT NULL CHECK(currency IN ('USD','TRY')),
+      kind TEXT NOT NULL CHECK(kind IN ('bank','wallet','platform','cash')),
+      opening_minor INTEGER NOT NULL DEFAULT 0, opening_on TEXT NOT NULL,
+      tax_bps INTEGER NOT NULL DEFAULT 0 CHECK(tax_bps BETWEEN 0 AND 10000), tax_from TEXT,
+      archived INTEGER NOT NULL DEFAULT 0 CHECK(archived IN (0,1)), created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE IF NOT EXISTS money_movements (
+      id TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK(kind IN ('receipt','deposit','transfer','withdrawal','expense','adjustment')),
+      from_account_id TEXT REFERENCES money_accounts(id), to_account_id TEXT REFERENCES money_accounts(id),
+      amount_minor INTEGER NOT NULL, received_minor INTEGER NOT NULL DEFAULT 0,
+      fee_minor INTEGER NOT NULL DEFAULT 0 CHECK(fee_minor>=0), tax_minor INTEGER NOT NULL DEFAULT 0 CHECK(tax_minor>=0),
+      occurred_on TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', transaction_id TEXT UNIQUE REFERENCES transactions(id),
+      deleted_at TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS idx_movements_from ON money_movements(from_account_id);
+    CREATE INDEX IF NOT EXISTS idx_movements_to ON money_movements(to_account_id);
+    CREATE TABLE IF NOT EXISTS balance_checks (
+      id TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES money_accounts(id), occurred_on TEXT NOT NULL,
+      actual_minor INTEGER NOT NULL, expected_minor INTEGER NOT NULL, note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE IF NOT EXISTS schedule_revisions (id TEXT PRIMARY KEY, effective_from TEXT NOT NULL UNIQUE, slots_json TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+  `);
+  const columns = db.prepare("PRAGMA table_info(publications)").all() as Array<{name:string}>;
+  if (!columns.some(c=>c.name==='review_status')) db.exec("ALTER TABLE publications ADD COLUMN review_status TEXT NOT NULL DEFAULT 'none' CHECK(review_status IN ('none','upcoming','review','approved'))");
+  if (version < 6) db.pragma("user_version = 6");
   })();
 }

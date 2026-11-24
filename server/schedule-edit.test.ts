@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { openDb } from './db.js';
+import { createApp } from './app.js';
+import { createSession } from './auth.js';
+import { mondayOf, addDays } from './schedule.js';
+test('schedule revisions preserve past templates and existing publication dates',async()=>{
+ const db=openDb(':memory:');db.prepare("INSERT INTO users(id,email,password_hash) VALUES('u','u@example.com','hash')").run();const cookie=`session=${createSession(db,'u')}`;const app=createApp(db);
+ const week=mondayOf(new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul'}).format(new Date()));
+ db.prepare("INSERT INTO schedule_slots(id,weekday,platform,format,label) VALUES('slot',1,'YouTube','long','Old slot')").run();
+ db.prepare("INSERT INTO publications(id,platform,format,slot_id,title,planned_date,status,fee_minor,currency) VALUES('video','YouTube','long','slot','Keep date',?,'planned',0,'USD')").run(week);
+ const slots=[{id:'slot',weekday:3,platform:'YouTube',format:'short',label:'New slot'}];
+ const response=await app.request('/api/schedule-template',{method:'PUT',headers:{cookie,'Content-Type':'application/json'},body:JSON.stringify({effective_from:week,slots})});assert.equal(response.status,200);
+ const old=await(await app.request(`/api/schedule?week=${addDays(week,-7)}`,{headers:{cookie}})).json();assert.equal(old.slots[0].weekday,1);
+ const current=await(await app.request(`/api/schedule?week=${week}`,{headers:{cookie}})).json();assert.equal(current.slots[0].weekday,3);assert.equal(current.publications[0].planned_date,week);assert.equal(current.publications[0].format,'long');
+ const move=await app.request('/api/publications/video',{method:'PATCH',headers:{cookie,'Content-Type':'application/json'},body:JSON.stringify({title:'Keep date',planned_date:week,platform:'YouTube',format:'long',slot_id:'slot',status:'planned',fee_minor:0,currency:'USD'})});assert.equal(move.status,200);
+ assert.equal((db.prepare("SELECT slot_id FROM publications WHERE id='video'").get() as {slot_id:string|null}).slot_id,null);
+ const future=addDays(week,14);await app.request('/api/schedule-template',{method:'PUT',headers:{cookie,'Content-Type':'application/json'},body:JSON.stringify({effective_from:future,slots:[]})});
+ const empty=await(await app.request(`/api/schedule?week=${future}`,{headers:{cookie}})).json();assert.equal(empty.slots.length,0);
+ assert.equal((await app.request('/api/ledger')).status,401);db.close();
+});

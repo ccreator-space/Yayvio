@@ -77,6 +77,23 @@ pnpm build
 pnpm start
 ```
 
+## Hesaplar ve net kazanç
+
+Sponsor ücretini kararlaştırmak, platformdan ödeme almak ve parayı bankaya çekmek farklı aşamalardır. Spawn her aşamayı aynı içerikle ilişkilendirir.
+
+- Banka, ödeme cüzdanı ve creator paneli bakiyelerini ayrı hesaplarda izle.
+- Brüt tahsilatı kaydet; transfer ücretini ve hedef hesaba ulaşan tutarı birlikte gör.
+- Hesap için stopaj oranı ve başlangıç tarihi belirle. Gelen tutardan stopaj otomatik hesaplanır; banka ekstresindeki gerçek kesintiyle düzeltilebilir.
+- Hesaplar arası transferler geliri tekrar artırmaz. Kişisel çekimler işletme giderinden ayrı gösterilir.
+- Ekstre bakiyesini kayıtlarla karşılaştır, farkı açıklamalı bir düzeltme hareketiyle kapat.
+- Eski hesapları arşivle; geçmiş hareket ve bakiyeleri görüntülemeye devam et.
+
+Sponsor sayfasındaki **Tahsil edilen** brüt ödemeleri gösterir. **Hesaplar** ekranı paranı nerede tuttuğunu ve kesintiler sonrası bakiyeyi gösterir. Platform kullanım kredileri nakit bakiye sayılmaz.
+
+## Takvimini güncelle
+
+**İçerik takvimi → Takvimi düzenle** ekranında yayın günü, platform, format, yuva adı ve sıralamayı değiştir. Yeni düzenin başlayacağı haftayı seç. Kayıtlı içerikler kendi tarihlerinde kalır; geçmiş haftalar önceki düzeni göstermeye devam eder.
+
 ## Docker Compose ile self-host
 
 ```sh
@@ -149,3 +166,9 @@ Testler ilk kurulum, onboarding, haftalık takvim, finans hesapları, şema geç
 ## Lisans
 
 Bu proje henüz bir açık kaynak lisansı yayımlamıyor. Kullanım koşulları için depo sahibiyle iletişime geçebilirsin.
+
+### Mevcut kurulumdan yükseltme
+
+Güncellemeden önce `node dist/server/backup.js` ile yedek al. Uygulama açılışında SQLite şeması mevcut tabloları koruyarak yükseltilir. Hesaplar otomatik bakiye ile doldurulmaz; eski tahsilatlar, hesapla eşleştirilene kadar sponsor raporlarında kalır.
+
+Sunucu yöneticileri, kaynakları doğrulanmış toplu mutabakat dosyalarını önce `node dist/server/reconcile.js manifest.json --check`, ardından aynı komutu `--check` olmadan çalıştırarak uygulayabilir. Komut işlem öncesi yedek alır; beklenen kayıt sayıları veya bakiye kontrolü tutmazsa değişiklikleri geri alır. Aynı dosyanın ikinci kez uygulanması tekrar kayıt oluşturmaz. Kişisel ekstreleri ve mutabakat dosyalarını Git deposunun dışında tut.

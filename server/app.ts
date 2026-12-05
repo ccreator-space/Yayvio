@@ -11,7 +11,7 @@ import type { Db } from "./db.js";
 import { checkPassword, createSession, hashPassword, sessionUser, tokenHash } from "./auth.js";
 import { publicationPayment, summarizeMoney } from "./finance.js";
 import { latestRate } from "./rates.js";
-import { mondayOf, slotsForWeek, validDate, type Slot } from "./schedule.js";
+import { mondayOf, slotsForWeek, validDate, validTime, type Slot } from "./schedule.js";
 
 type Sponsor = { id: string; slug: string; name: string; website_url: string | null; logo_url: string | null; notes: string; deleted_at?: string | null };
 type Publication = {
@@ -39,8 +39,12 @@ const nonnegativeMinor = (value: unknown) => typeof value === "number" && Number
 const slugify = (value: string) => value.toLocaleLowerCase("tr").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "sponsor";
 const savedSlots = (db: Db, date?: string, profileId = "default"): Slot[] => {
   const revision = date ? db.prepare("SELECT slots_json FROM schedule_revisions WHERE profile_id=? AND effective_from<=? ORDER BY effective_from DESC LIMIT 1").get(profileId,date) as {slots_json:string} | undefined : undefined;
-  return revision ? JSON.parse(revision.slots_json) as Slot[] : db.prepare("SELECT id, weekday, platform, format, label, sort_order FROM schedule_slots WHERE profile_id=? ORDER BY (weekday + 6) % 7, sort_order, created_at").all(profileId) as Slot[];
+  return revision ? JSON.parse(revision.slots_json) as Slot[] : db.prepare("SELECT id, weekday, platform, format, label, sort_order, time FROM schedule_slots WHERE profile_id=? ORDER BY (weekday + 6) % 7, sort_order, created_at").all(profileId) as Slot[];
 };
+
+function scheduleEnabled(db: Db, profileId: string): boolean {
+  return (db.prepare('SELECT schedule_enabled FROM content_profiles WHERE id=?').get(profileId) as {schedule_enabled:number}).schedule_enabled === 1;
+}
 
 export function createApp(db: Db) {
   const app = new Hono<{ Variables: { user: { id: string; email: string } } }>();
@@ -131,10 +135,10 @@ export function createApp(db: Db) {
     try {
       const counts = db.transaction(() => {
         const insertedSlots: Slot[] = [];
-        const insertSlot = db.prepare("INSERT INTO schedule_slots (id, weekday, platform, format, label, sort_order) VALUES (?, ?, ?, ?, ?, ?)");
+        const insertSlot = db.prepare("INSERT INTO schedule_slots (id, weekday, platform, format, label, sort_order, time) VALUES (?, ?, ?, ?, ?, ?, ?)");
         slots.forEach((item, index) => {
           const slot = { id: randomUUID(), weekday: Number(item.weekday), platform: textValue(item.platform, 30), format: textValue(item.format, 30), label: textValue(item.label, 120), sort_order: index };
-          insertSlot.run(slot.id, slot.weekday, slot.platform, slot.format, slot.label, index);
+          insertSlot.run(slot.id, slot.weekday, slot.platform, slot.format, slot.label, index, item.time || null);
           insertedSlots.push(slot);
         });
 
@@ -157,7 +161,8 @@ export function createApp(db: Db) {
           const platform = textValue(item.platform, 30);
           const format = textValue(item.format, 30);
           const weekday = new Date(`${plannedDate}T12:00:00Z`).getUTCDay();
-          const slotId = insertedSlots.find((slot) => slot.weekday === weekday && slot.platform === platform && slot.format === format)?.id ?? null;
+          const candidates = insertedSlots.filter(slot=>slot.weekday===weekday && slot.platform===platform && slot.format===format);
+          const slotId = candidates.length===1 ? candidates[0]!.id : null;
           insertPublication.run(randomUUID(), sponsorId, platform, format, slotId, textValue(item.title, 240), plannedDate,
             item.status === "published" ? (item.published_date || plannedDate) : null, item.status, textValue(item.url, 1000) || null,
             sponsorId ? item.fee_minor : 0, item.currency, textValue(item.notes, 5000));
@@ -186,7 +191,7 @@ export function createApp(db: Db) {
     const date=c.req.query("date"); if (!validDate(date)) return c.json({error:"Geçerli tarih seç."},400);
     const profileId=c.req.query("profile") || "default";
     if(!profileExists(db,profileId))return c.json({error:"Profil bulunamadı."},404);
-    return c.json({slots:savedSlots(db,mondayOf(date),profileId), revisions:db.prepare("SELECT id,effective_from FROM schedule_revisions WHERE profile_id=? ORDER BY effective_from DESC").all(profileId)});
+    return c.json({enabled:scheduleEnabled(db,profileId),time_zone:"Europe/Istanbul",slots:savedSlots(db,mondayOf(date),profileId), revisions:db.prepare("SELECT id,effective_from FROM schedule_revisions WHERE profile_id=? ORDER BY effective_from DESC").all(profileId)});
   });
   app.put("/api/schedule-template", async c => {
     const body=await c.req.json().catch(()=>({}));
@@ -195,13 +200,14 @@ export function createApp(db: Db) {
     if (!validDate(body.effective_from) || mondayOf(body.effective_from)!==body.effective_from || !Array.isArray(body.slots) || body.slots.length>100) return c.json({error:"Başlangıç için pazartesi günü ve geçerli yayın yuvaları seç."},400);
     const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Istanbul"}).format(new Date());
     if(body.effective_from<mondayOf(today)) return c.json({error:"Takvim değişikliği bu haftadan veya sonraki bir haftadan başlamalı."},400);
+    if (body.enabled !== undefined && typeof body.enabled !== "boolean") return c.json({error:"Takvim durumu geçersiz."},400);
     const ids=new Set<string>();
     for(const slot of body.slots) {
-      if(!slot.id || typeof slot.id!=='string' || slot.id.length>100 || ids.has(slot.id) || !Number.isInteger(slot.weekday) || slot.weekday<0 || slot.weekday>6 || !platforms.has(slot.platform) || !textValue(slot.label,120) || !['long','short','reel','tiktok','teaser','carousel','tip','post','other'].includes(slot.format)) return c.json({error:"Yayın yuvalarını kontrol et."},400);
+      if(!slot || typeof slot!=="object" || !validTime(slot.time) || !slot.id || typeof slot.id!=='string' || slot.id.length>100 || ids.has(slot.id) || !Number.isInteger(slot.weekday) || slot.weekday<0 || slot.weekday>6 || !platforms.has(slot.platform) || !textValue(slot.label,120) || !['long','short','reel','tiktok','teaser','carousel','tip','post','other'].includes(slot.format)) return c.json({error:"Yayın yuvalarını kontrol et."},400);
       ids.add(slot.id);
     }
-    const slots=body.slots.map((slot:Slot,index:number)=>({id:slot.id,weekday:slot.weekday,platform:slot.platform,format:slot.format,label:textValue(slot.label,120),sort_order:index}));
-    db.transaction(()=>{db.prepare("INSERT INTO schedule_revisions(id,profile_id,effective_from,slots_json) VALUES(?,?,?,?) ON CONFLICT(profile_id,effective_from) DO UPDATE SET slots_json=excluded.slots_json").run(randomUUID(),profileId,body.effective_from,JSON.stringify(slots));log('schedule',profileId+':'+body.effective_from,'update',c.get('user').id);})();
+    const slots=body.slots.map((slot:Slot,index:number)=>({id:slot.id,weekday:slot.weekday,platform:slot.platform,format:slot.format,label:textValue(slot.label,120),time:slot.time || null,sort_order:index}));
+    db.transaction(()=>{db.prepare("INSERT INTO schedule_revisions(id,profile_id,effective_from,slots_json) VALUES(?,?,?,?) ON CONFLICT(profile_id,effective_from) DO UPDATE SET slots_json=excluded.slots_json").run(randomUUID(),profileId,body.effective_from,JSON.stringify(slots));if(body.enabled!==undefined)db.prepare('UPDATE content_profiles SET schedule_enabled=?,updated_at=CURRENT_TIMESTAMP WHERE id=?').run(body.enabled?1:0,profileId);log('schedule',profileId+':'+body.effective_from,'update',c.get('user').id);})();
     return c.json({ok:true});
   });
   app.patch('/api/publications/:id/review',async c=>{
@@ -279,11 +285,12 @@ export function createApp(db: Db) {
     const publications = db.prepare(`SELECT publications.*, sponsors.name AS sponsor_name FROM publications
       LEFT JOIN sponsors ON sponsors.id = publications.sponsor_id
       WHERE publications.deleted_at IS NULL AND publications.profile_id=? AND planned_date BETWEEN ? AND ? ORDER BY planned_date, platform`).all(profileId,monday, endString) as Publication[];
-    return c.json({ monday, profile_id:profileId, slots: slotsForWeek(monday, savedSlots(db,monday,profileId)), publications });
+    return c.json({ monday, profile_id:profileId, enabled:scheduleEnabled(db,profileId), time_zone:"Europe/Istanbul", slots: scheduleEnabled(db,profileId) ? slotsForWeek(monday, savedSlots(db,monday,profileId)) : [], publications });
   });
   app.get("/api/available", (c) => {
     const profileId=c.req.query("profile") || "default";
     if(!profileExists(db,profileId))return c.json({error:"Profil bulunamadı."},404);
+    if(!scheduleEnabled(db,profileId))return c.json({slots:[]});
     const platform = c.req.query("platform") || "YouTube";
     const format = c.req.query("format") || "long";
     const limit = Math.min(Math.max(Number(c.req.query("limit") || 6), 1), 20);
@@ -318,16 +325,17 @@ export function createApp(db: Db) {
     const body = await c.req.json().catch(() => ({})) as Record<string, unknown>;
     body.profile_id ??= "default";
     body.slot_id = resolvedSlotId(body, db);
+    if(body.planned_time === undefined)body.planned_time = body.slot_id ? savedSlots(db,String(body.planned_date),String(body.profile_id)).find(s=>s.id===body.slot_id)?.time || null : null;
     const error = validatePublication(body, db);
     if (error) return c.json({ error }, 400);
     const id = randomUUID();
     try {
       db.prepare(`INSERT INTO publications
-        (id, sponsor_id, platform, format, slot_id, title, planned_date, published_date, status, url, fee_minor, currency, notes, review_status, profile_id)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+        (id, sponsor_id, platform, format, slot_id, title, planned_date, published_date, status, url, fee_minor, currency, notes, review_status, profile_id, planned_time, published_time)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
           id, body.sponsor_id || null, body.platform, body.format, body.slot_id || null, textValue(body.title, 240), body.planned_date,
           body.status === "published" ? (body.published_date || body.planned_date) : null,
-          body.status, textValue(body.url, 1000) || null, body.sponsor_id ? body.fee_minor : 0, body.currency, textValue(body.notes, 5000), body.review_status || "none", body.profile_id,
+          body.status, textValue(body.url, 1000) || null, body.sponsor_id ? body.fee_minor : 0, body.currency, textValue(body.notes, 5000), body.review_status || "none", body.profile_id, body.planned_time || null, body.status === "published" ? body.published_time || null : null,
         );
     } catch (error) {
       if (String(error).includes("UNIQUE")) return c.json({ error: "Bu yayın yuvası dolu." }, 409);
@@ -338,19 +346,21 @@ export function createApp(db: Db) {
   });
   app.patch("/api/publications/:id", async (c) => {
     const id = c.req.param("id");
-    const old=db.prepare("SELECT profile_id FROM publications WHERE id = ? AND deleted_at IS NULL").get(id) as {profile_id:string}|undefined;
+    const old=db.prepare("SELECT profile_id, planned_time, published_time FROM publications WHERE id = ? AND deleted_at IS NULL").get(id) as {profile_id:string;planned_time:string|null;published_time:string|null}|undefined;
     if (!old) return c.json({ error: "Yayın bulunamadı." }, 404);
     const body = await c.req.json().catch(() => ({})) as Record<string, unknown>;
     body.profile_id ??= old.profile_id;
+    if(body.planned_time===undefined)body.planned_time=old.planned_time;
+    if(body.published_time===undefined)body.published_time=old.published_time;
     body.slot_id = resolvedSlotId(body, db);
     const error = validatePublication(body, db);
     if (error) return c.json({ error }, 400);
     try {
       db.prepare(`UPDATE publications SET sponsor_id = ?, platform = ?, format = ?, slot_id = ?, title = ?, planned_date = ?,
-        published_date = ?, status = ?, url = ?, fee_minor = ?, currency = ?, notes = ?, review_status = COALESCE(?, review_status), profile_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`).run(
+        published_date = ?, status = ?, url = ?, fee_minor = ?, currency = ?, notes = ?, review_status = COALESCE(?, review_status), profile_id = ?, planned_time = ?, published_time = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`).run(
           body.sponsor_id || null, body.platform, body.format, body.slot_id || null, textValue(body.title, 240), body.planned_date,
           body.status === "published" ? (body.published_date || body.planned_date) : null,
-          body.status, textValue(body.url, 1000) || null, body.sponsor_id ? body.fee_minor : 0, body.currency, textValue(body.notes, 5000), body.review_status || null, body.profile_id, id,
+          body.status, textValue(body.url, 1000) || null, body.sponsor_id ? body.fee_minor : 0, body.currency, textValue(body.notes, 5000), body.review_status || null, body.profile_id, body.planned_time || null, body.status === "published" ? body.published_time || null : null, id,
         );
     } catch (error) {
       if (String(error).includes("UNIQUE")) return c.json({ error: "Bu yayın yuvası dolu." }, 409);
@@ -458,6 +468,7 @@ function validatePublication(body: Record<string, unknown>, db: Db): string | nu
   if (!textValue(body.title, 240) || !validDate(body.planned_date) || !statusOk(body.status) || !currencyOk(body.currency) || !nonnegativeMinor(body.fee_minor))
     return "Başlık, tarih, durum, para birimi veya ücret geçersiz.";
   if (body.review_status !== undefined && !["none","upcoming","review","approved"].includes(String(body.review_status))) return "Kazanç onay durumu geçersiz.";
+  if (!validTime(body.planned_time) || !validTime(body.published_time)) return "Saat HH:MM biçiminde 00:00–23:59 aralığında olmalı.";
   if (!isUrl(body.url)) return "Geçerli yayın bağlantısı girin.";
   if (body.status === "published" && body.published_date && !validDate(body.published_date)) return "Gerçek yayın tarihi geçersiz.";
   const slot = body.slot_id ? savedSlots(db,String(body.planned_date),String(body.profile_id || "default")).find((s) => s.id === body.slot_id) : null;
@@ -476,7 +487,9 @@ function resolvedSlotId(body: Record<string, unknown>, db: Db): string | null {
   const requested = typeof body.slot_id === "string" ? slots.find((slot) => slot.id === body.slot_id) : undefined;
   if (requested && requested.platform===body.platform && requested.format===body.format && requested.weekday===new Date(`${body.planned_date}T12:00:00Z`).getUTCDay()) return requested.id;
   const weekday = new Date(`${body.planned_date}T12:00:00Z`).getUTCDay();
-  return slots.find((slot) => slot.weekday === weekday && slot.platform === body.platform && slot.format === body.format)?.id ?? null;
+  const candidates=slots.filter(slot=>slot.weekday===weekday && slot.platform===body.platform && slot.format===body.format);
+  const matching=body.planned_time ? candidates.filter(slot=>slot.time===body.planned_time) : candidates;
+  return matching.length===1 ? matching[0]!.id : null;
 }
 
 function validateTransaction(body: Record<string, unknown>, db: Db): string | null {
@@ -508,10 +521,11 @@ function validateOnboarding(
   if (slots.length < 1 || slots.length > 100) return "Takvime en az bir, en fazla 100 yayın yuvası ekleyin.";
   const slotKeys = new Set<string>();
   for (const slot of slots) {
+    if (!validTime(slot.time)) return "Geçersiz yayın saati.";
     if (typeof slot.weekday !== "number" || !Number.isInteger(slot.weekday) || slot.weekday < 0 || slot.weekday > 6 || !platforms.has(String(slot.platform)) || !textValue(slot.format, 30) || !textValue(slot.label, 120))
       return "Takvimde geçersiz gün, platform, format veya başlık var.";
-    const key = `${slot.weekday}:${slot.platform}:${slot.format}`;
-    if (slotKeys.has(key)) return "Aynı gün, platform ve format için yalnızca bir yuva eklenebilir.";
+    const key = `${slot.weekday}:${slot.platform}:${slot.format}:${slot.time || ""}`;
+    if (slotKeys.has(key)) return "Aynı gün, saat, platform ve format için yalnızca bir yuva eklenebilir.";
     slotKeys.add(key);
   }
   if (sponsors.length > 100 || publications.length > 500 || transactions.length > 500) return "İlk kurulum için çok fazla kayıt eklendi.";

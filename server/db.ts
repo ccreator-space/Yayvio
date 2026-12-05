@@ -23,7 +23,7 @@ export type Db = ReturnType<typeof openDb>;
 
 function migrate(db: Database.Database) {
   const version = db.pragma("user_version", { simple: true }) as number;
-  if (version > 7) throw new Error(`Database schema ${version} is newer than this app`);
+  if (version > 8) throw new Error(`Database schema ${version} is newer than this app`);
   db.transaction(() => {
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
@@ -181,6 +181,15 @@ function migrate(db: Database.Database) {
     `);
     db.pragma("user_version = 7");
   }
+  const timeColumns = db.prepare("PRAGMA table_info(publications)").all() as Array<{name:string}>;
+  for (const column of ['planned_time','published_time']) {
+    if (!timeColumns.some(c=>c.name===column)) db.exec(`ALTER TABLE publications ADD COLUMN ${column} TEXT`);
+  }
+  const slotColumns = db.prepare("PRAGMA table_info(schedule_slots)").all() as Array<{name:string}>;
+  if (!slotColumns.some(c=>c.name==='time')) db.exec('ALTER TABLE schedule_slots ADD COLUMN time TEXT');
+  const profileColumns = db.prepare("PRAGMA table_info(content_profiles)").all() as Array<{name:string}>;
+  if (!profileColumns.some(c=>c.name==='schedule_enabled')) db.exec('ALTER TABLE content_profiles ADD COLUMN schedule_enabled INTEGER NOT NULL DEFAULT 1 CHECK(schedule_enabled IN (0,1))');
+  db.pragma('user_version = 8');
   db.exec(`DROP INDEX IF EXISTS idx_publications_slot;
     CREATE UNIQUE INDEX idx_publications_slot ON publications(profile_id,planned_date,slot_id)
       WHERE slot_id IS NOT NULL AND status != 'cancelled' AND deleted_at IS NULL;`);

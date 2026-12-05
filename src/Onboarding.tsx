@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, AtSign, Building2, CalendarPlus, Check, History,
 
 type Currency = "TRY" | "USD";
 type Platform = "YouTube" | "Instagram" | "TikTok" | "LinkedIn" | "X";
-type SlotDraft = { client_id: string; weekday: number; platform: Platform; format: string; label: string };
+type SlotDraft = { client_id: string; weekday: number; platform: Platform; format: string; label: string; time?:string };
 type SponsorDraft = { client_id: string; name: string; website_url: string; logo_url: string; notes: string };
 type PublicationDraft = { client_id: string; sponsor_ref: string; title: string; platform: Platform; format: string; planned_date: string; published_date: string; status: "planned" | "published"; url: string; fee: string; currency: Currency; notes: string };
 type TransactionDraft = { client_id: string; sponsor_ref: string; kind: "income" | "expense" | "credit"; amount: string; currency: Currency; occurred_on: string; note: string };
@@ -59,6 +59,7 @@ export function Onboarding({ initialName, onComplete }: { initialName: string; o
   const [busy, setBusy] = useState(false);
 
   const [slotDay, setSlotDay] = useState(1); const [slotPlatform, setSlotPlatform] = useState<Platform>("YouTube");
+  const [slotTime,setSlotTime]=useState('');
   const [slotFormat, setSlotFormat] = useState("long"); const [slotLabel, setSlotLabel] = useState("");
   const [sponsorForm, setSponsorForm] = useState({ name: "", website_url: "", logo_url: "", notes: "" });
   const [publicationForm, setPublicationForm] = useState<Omit<PublicationDraft, "client_id">>({ sponsor_ref: "", title: "", platform: "YouTube", format: "long", planned_date: today(), published_date: today(), status: "published", url: "", fee: "0", currency: "TRY", notes: "" });
@@ -73,9 +74,9 @@ export function Onboarding({ initialName, onComplete }: { initialName: string; o
     setStep((value) => Math.min(3, value + 1));
   };
   const addSlot = () => {
-    if (slots.some((slot) => slot.weekday === slotDay && slot.platform === slotPlatform && slot.format === slotFormat)) return setError("Bu gün, platform ve format için zaten bir yuva var.");
+    if (slots.some((slot) => slot.weekday === slotDay && slot.platform === slotPlatform && slot.format === slotFormat && (slot.time||'') === slotTime)) return setError("Bu gün, saat, platform ve format için zaten bir yuva var.");
     const label = slotLabel.trim() || `${slotPlatform} ${slotFormat}`;
-    setSlots((items) => [...items, { client_id: uid(), weekday: slotDay, platform: slotPlatform, format: slotFormat, label }]);
+    setSlots((items) => [...items, { client_id: uid(), weekday: slotDay, platform: slotPlatform, format: slotFormat, label, time:slotTime }]);
     setSlotLabel(""); setError("");
   };
   const addSponsor = () => {
@@ -121,9 +122,9 @@ export function Onboarding({ initialName, onComplete }: { initialName: string; o
       {step === 0 && <div className="onboarding-step"><div className="step-title"><CalendarPlus size={24} /><div><h1>Haftalık içerik düzenini kur</h1><p>Hangi gün, hangi platformda, hangi formatı paylaştığını yerleştir.</p></div></div>
         <div className="field"><label>Çalışma alanı adı</label><Input value={workspaceName} onChange={(event) => setWorkspaceName(event.target.value)} placeholder="Örn. Deniz'in İçerik Stüdyosu" /></div>
         <div className="platform-picker">{PLATFORMS.map(({ value, label }) => <button type="button" key={value} className={`${value.toLowerCase()} ${slotPlatform === value ? "active" : ""}`} onClick={() => { setSlotPlatform(value); setSlotFormat(FORMATS[value][0]!); }}><PlatformIcon platform={value} /><span>{label}</span></button>)}</div>
-        <div className="slot-builder"><div className="field"><label>Gün</label><select value={slotDay} onChange={(event) => setSlotDay(Number(event.target.value))}>{DAYS.map((day) => <option key={day.value} value={day.value}>{day.label}</option>)}</select></div><div className="field"><label>Format</label><select value={slotFormat} onChange={(event) => setSlotFormat(event.target.value)}>{FORMATS[slotPlatform].map((format) => <option key={format}>{format}</option>)}</select></div><div className="field grow"><label>Takvimde görünecek ad</label><Input value={slotLabel} onChange={(event) => setSlotLabel(event.target.value)} placeholder="Örn. Haftalık uzun video" /></div><Button type="button" onClick={addSlot}><Plus size={16} /> Ekle</Button></div>
+        <div className="slot-builder"><div className="field"><label>Gün</label><select value={slotDay} onChange={(event) => setSlotDay(Number(event.target.value))}>{DAYS.map((day) => <option key={day.value} value={day.value}>{day.label}</option>)}</select></div><div className="field"><label>Format</label><select value={slotFormat} onChange={(event) => setSlotFormat(event.target.value)}>{FORMATS[slotPlatform].map((format) => <option key={format}>{format}</option>)}</select></div><div className="field"><label>Saat (Türkiye)</label><Input type="time" value={slotTime} onChange={e=>setSlotTime(e.target.value)}/></div><div className="field grow"><label>Takvimde görünecek ad</label><Input value={slotLabel} onChange={(event) => setSlotLabel(event.target.value)} placeholder="Örn. Haftalık uzun video" /></div><Button type="button" onClick={addSlot}><Plus size={16} /> Ekle</Button></div>
         <div className="template-actions"><Button type="button" variant="outline" size="sm" onClick={() => setSlots(TEMPLATE.map((slot) => ({ ...slot, client_id: uid() })))}>Örnek planı kullan</Button>{slots.length > 0 && <button type="button" onClick={() => setSlots([])}>Takvimi temizle</button>}</div>
-        <div className="week-preview">{groupedSlots.map((day) => <div className="preview-day" key={day.value}><strong>{day.label}</strong><div>{day.slots.length ? day.slots.map((slot) => <span className={`preview-slot ${slot.platform.toLowerCase()}`} key={slot.client_id}><PlatformIcon platform={slot.platform} size={15} /><span>{slot.label}<small>{slot.platform} · {slot.format}</small></span><button type="button" aria-label="Yuvayı kaldır" onClick={() => setSlots((items) => items.filter((item) => item.client_id !== slot.client_id))}><Trash2 size={14} /></button></span>) : <em>Boş</em>}</div></div>)}</div>
+        <div className="week-preview">{groupedSlots.map((day) => <div className="preview-day" key={day.value}><strong>{day.label}</strong><div>{day.slots.length ? day.slots.map((slot) => <span className={`preview-slot ${slot.platform.toLowerCase()}`} key={slot.client_id}><PlatformIcon platform={slot.platform} size={15} /><span>{slot.label}<small>{slot.platform} · {slot.format}{slot.time && ` · ${slot.time}`}</small></span><button type="button" aria-label="Yuvayı kaldır" onClick={() => setSlots((items) => items.filter((item) => item.client_id !== slot.client_id))}><Trash2 size={14} /></button></span>) : <em>Boş</em>}</div></div>)}</div>
       </div>}
 
       {step === 1 && <div className="onboarding-step"><div className="step-title"><Building2 size={24} /><div><h1>Sponsorlarını ekle</h1><p>Marka adı, sitesi ve logosu sponsor kartlarında kullanılır. Bu adım isteğe bağlıdır.</p></div></div>

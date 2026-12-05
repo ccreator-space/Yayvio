@@ -150,3 +150,7 @@ a { color: #6154d8; text-decoration: none; }
 .profile-menu-create {color:#5c49c6;font-weight:650;}
 @media(max-width:1150px){.topbar-actions .today-chip{display:none;}.topbar-context{gap:12px;}}
 @media(max-width:680px){.topbar{flex-wrap:wrap;gap:8px;padding:18px 0;margin-bottom:10px;}.topbar-context{display:contents;}.topbar h1{flex:1 1 100%;font-size:25px;}.profile-select-trigger{max-width:calc(100% - 125px);}.topbar-actions{margin-left:auto;}}
+
+.slot-time{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:650;color:#6656c7;font-variant-numeric:tabular-nums}.slot-time small{font-weight:400;color:var(--muted)}
+.schedule-toggle{display:flex;align-items:center;gap:10px;font-weight:600}.schedule-toggle input{width:18px;height:18px;accent-color:#6656c7}
+.schedule-editor input[type=time]{min-width:110px}

@@ -1,4 +1,4 @@
-export type Slot = { id: string; weekday: number; platform: string; format: string; label: string; sort_order?: number };
+export type Slot = { id: string; weekday: number; platform: string; format: string; label: string; time?: string | null; sort_order?: number };
 
 // JavaScript weekdays: Sunday=0, Monday=1.
 export const WEEKLY_SLOTS: Slot[] = [
@@ -47,5 +47,10 @@ export function mondayOf(value: string): string {
 }
 
 export function slotsForWeek(monday: string, slots: Slot[] = WEEKLY_SLOTS) {
-  return slots.map((slot) => ({ ...slot, date: addDays(monday, (slot.weekday + 6) % 7) }));
+  return slots.map((slot) => ({ ...slot, date: addDays(monday, (slot.weekday + 6) % 7) })).sort((a,b)=>a.date.localeCompare(b.date) || (a.time || "99:99").localeCompare(b.time || "99:99"));
+}
+
+// Local wall-clock times in Europe/Istanbul; an absent time is intentionally unknown.
+export function validTime(value: unknown): boolean {
+  return value === undefined || value === null || value === '' || (typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value));
 }

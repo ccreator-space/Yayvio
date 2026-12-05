@@ -183,3 +183,11 @@ Aynı içeriği aynı anda paylaşan Türkçe ve İngilizce hesaplar tek profild
 Sponsorlar, tahsilatlar ve hesap bakiyeleri çalışma alanında ortaktır. Sponsorlu bir içeriği istediğin profile bağlayabilir, ücretini bir kez takip edebilirsin. Profil seçimi sosyal medyada otomatik paylaşım yapmaz; yayın planını düzenler.
 
 Mevcut kurulumlar güncellendiğinde içerikler ve geçmiş takvim düzenleri **Ana profil** altında korunur. Yeni profiller boş takvimle başlar; **Takvimi düzenle** ile kendi yayın günlerini belirleyebilirsin. Profil görselleri SQLite veritabanında saklanır ve veritabanı yedeğine dahildir.
+
+### Yayın saatleri ve pasif planlar
+
+Her profilin **Takvimi düzenle** ekranında gün, platform ve yayın saati belirlenebilir. Aynı güne sabah ve akşam için ayrı yayın yuvaları eklenebilir. Saatler Türkiye saatidir (`Europe/Istanbul`, UTC+3).
+
+Bir yuvadan içerik oluşturulduğunda planlanan saat forma gelir. Yayınlanan içerikte gerçek tarih ve saat ayrıca kaydedilir; haftalık planın değişmesi kayıtlı içeriğin saatini değiştirmez. Saat bilinmiyorsa alan boş bırakılabilir.
+
+Henüz başlamayan projeler için **Haftalık plan aktif** seçeneği kapatılabilir. Günler ve saatler saklanır, boş yuvalar gizlenir; kayıtlı içerikler görünmeye devam eder. Plan aynı ekrandan yeniden etkinleştirilebilir.

@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.5.1",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "concurrently -k \"pnpm dev:api\" \"pnpm dev:web\"",
     "dev:api": "APP_ORIGIN=http://localhost:5173 tsx watch server/index.ts",
@@ -27,7 +29,8 @@
     "lucide-react": "^0.574.0",
     "poyraz-ui": "3.0.2",
     "react": "^19.2.3",
-    "react-dom": "^19.2.3"
+    "react-dom": "^19.2.3",
+    "react-hook-form": "7.71.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.18",

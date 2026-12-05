@@ -1,4 +1,4 @@
-import { ProfileBar, ProfileManager, type ContentProfile } from "./Profiles";
+import { ProfileSelect, ProfileManager, type ContentProfile } from "./Profiles";
 import { AccountsPage, type Account } from "./Accounts";
 import { ScheduleEditor, PlatformIcon } from "./ScheduleEditor";
 import React, { useCallback, useEffect, useState, useRef } from "react";
@@ -60,7 +60,7 @@ function App() {
   const [accountMovementId,setAccountMovementId] = useState<string|null>(null);
   const [profiles,setProfiles]=useState<ContentProfile[]>([]);
   const [profileId,setProfileId]=useState(()=>localStorage.getItem('spawn-content-profile')||'default');
-  const [profileManager,setProfileManager]=useState(false);
+  const [profileManager,setProfileManager]=useState<'manage'|'new'|null>(null);
   const refreshSequence=useRef(0);
   const [scheduleEditor, setScheduleEditor] = useState(false);
   const [page, setPage] = useState<Page>("dashboard");
@@ -161,15 +161,15 @@ function App() {
       <div className="sidebar-foot"><div className="avatar">{accountInitials}</div><div className="user-meta"><strong>{accountName}</strong><small>{user.email}</small></div><button className="icon-button" title="Çıkış yap" onClick={async () => { await post("/logout", {}); setUser(null); }}><LogOut size={18} /></button></div>
     </aside>
     <main className="main-content">
-      <header className="topbar"><div><h1>{headline}</h1></div><div className="topbar-actions"><CurrencySwitch value={displayCurrency} onChange={setDisplayCurrency} /><span className="today-chip">{trDate(todayIstanbul())}</span><Button onClick={() => openPublication()}><Plus size={17} /> Yeni içerik</Button></div></header>
+      <header className="topbar"><div className="topbar-context"><h1>{headline}</h1><ProfileSelect profiles={profiles} selected={profileId} onSelect={selectProfile} onManage={()=>setProfileManager('manage')} onCreate={()=>setProfileManager('new')}/></div><div className="topbar-actions"><CurrencySwitch value={displayCurrency} onChange={setDisplayCurrency} /><span className="today-chip">{trDate(todayIstanbul())}</span><Button onClick={() => openPublication()}><Plus size={17} /> Yeni içerik</Button></div></header>
       {error && <div className="error-banner">{error}<button onClick={() => setError("")}><CloseIcon size={16} /></button></div>}
       {page === "dashboard" && <DashboardPage profileName={profiles.find(p=>p.id===profileId)?.name||"Ana profil"} data={dashboard} schedule={schedule} sponsors={sponsors} rate={rate} displayCurrency={displayCurrency} onCalendar={() => setPage("calendar")} onSponsor={(id) => { setSelectedSponsorId(id); setPage("sponsors"); }} onAdd={() => openPublication()} />}
-      {page === "calendar" && <><ProfileBar profiles={profiles} selected={profileId} onSelect={selectProfile} onManage={()=>setProfileManager(true)}/><CalendarPage profile={profiles.find(p=>p.id===profileId)} schedule={schedule?.profile_id===profileId?schedule:null} onWeek={setWeek} onAdd={openPublication} onEditSchedule={() => setScheduleEditor(true)} /></>}
+      {page === "calendar" && <CalendarPage profile={profiles.find(p=>p.id===profileId)} schedule={schedule?.profile_id===profileId?schedule:null} onWeek={setWeek} onAdd={openPublication} onEditSchedule={() => setScheduleEditor(true)} />}
       {page === "sponsors" && (currentSponsor ? <SponsorDetail profileId={profileId} profiles={profiles} key={`${currentSponsor.id}-${revision}`} sponsor={currentSponsor} rate={rate} displayCurrency={displayCurrency} onBack={() => setSelectedSponsorId(null)} onEdit={() => { setError(""); setModal("sponsor"); }} onDelete={() => void deleteSponsor(currentSponsor)} onAddPublication={() => openPublication()} onAddSlotPublication={(slot) => openPublication(slot)} onAddTransaction={() => openTransaction()} onAddPayment={(publication) => openTransaction(undefined, publication)} onEditTransaction={openTransaction} onEditPublication={(item) => openPublication(undefined, item)} /> : <SponsorsPage sponsors={sponsors.filter((s) => s.name.toLocaleLowerCase("tr").includes(search.toLocaleLowerCase("tr")))} search={search} rate={rate} displayCurrency={displayCurrency} onSearch={setSearch} onSelect={setSelectedSponsorId} onAdd={() => { setError(""); setModal("sponsor"); }} />)}
       {page === "finance" && <FinancePage dashboard={dashboard} transactions={transactions} rate={rate} displayCurrency={displayCurrency} onAdd={() => openTransaction()} onEdit={openTransaction} />}
       {page === "accounts" && <AccountsPage initialMovementId={accountMovementId} sponsors={sponsors} currency={displayCurrency} rate={rate} onChanged={() => {void refresh();setRevision(n=>n+1);}} />}
     </main>
-    {profileManager && <ProfileManager profiles={profiles} close={()=>setProfileManager(false)} onSaved={async id=>{const r=await api<{profiles:ContentProfile[]}>("/profiles");setProfiles(r.profiles);selectProfile(id);setProfileManager(false);await refresh();}}/>}
+    {profileManager && <ProfileManager startNew={profileManager==='new'} profiles={profiles} close={()=>setProfileManager(null)} onSaved={async id=>{const r=await api<{profiles:ContentProfile[]}>("/profiles");setProfiles(r.profiles);selectProfile(id);setProfileManager(null);await refresh();}}/>}
     {scheduleEditor && <ScheduleEditor profileId={profileId} close={() => setScheduleEditor(false)} onSaved={async()=>{await refresh();setRevision(n=>n+1);}}/>}
     {modal && <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) closeModal(); }}><div className="modal-panel"><div className="modal-head"><div><h2>{modal === "sponsor" ? currentSponsor ? "Sponsoru düzenle" : "Yeni sponsor" : modal === "publication" ? editingPublication ? "İçeriği düzenle" : "Yeni içerik" : editingTransaction ? "İşlemi düzenle" : "Yeni işlem"}</h2></div><button className="icon-button" onClick={closeModal}><CloseIcon size={21} /></button></div>
       {error && <div className="form-error">{error}</div>}

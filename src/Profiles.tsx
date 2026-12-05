@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button, Input } from 'poyraz-ui/atoms';
-import { Plus, Trash2, Users } from 'lucide-react';
+import { ChevronDown, Plus, Trash2, Users } from 'lucide-react';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuItem } from 'poyraz-ui/molecules';
 import { Dialog, Field, financeApi } from './Accounts';
 import { PlatformIcon } from './ScheduleEditor';
 export type SocialAccount = {id:string;platform:string;label:string;language:string;url:string};
@@ -8,12 +9,18 @@ export type ContentProfile = {id:string;name:string;avatar_url:string|null;accou
 export function ProfileAvatar({profile}:{profile:ContentProfile|undefined}) {
  return <span className="profile-avatar">{profile?.avatar_url?<img src={profile.avatar_url} alt=""/>:profile?.name.slice(0,2).toLocaleUpperCase('tr')||<Users size={22}/>}</span>;
 }
-export function ProfileBar({profiles,selected,onSelect,onManage}:{profiles:ContentProfile[];selected:string;onSelect:(id:string)=>void;onManage:()=>void}) {
+export function ProfileSelect({profiles,selected,onSelect,onManage,onCreate}:{profiles:ContentProfile[];selected:string;onSelect:(id:string)=>void;onManage:()=>void;onCreate:()=>void}) {
  const profile=profiles.find(p=>p.id===selected);
- return <section className="profile-bar"><div className="profile-picker"><ProfileAvatar profile={profile}/><Field label="İçerik profili"><select value={selected} onChange={e=>onSelect(e.target.value)}>{profiles.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></Field></div><Button variant="outline" size="sm" onClick={onManage}><Users size={16}/>Profilleri yönet</Button>{!!profile?.accounts.length&&<div className="profile-accounts">{profile.accounts.map(a=><span key={a.id} className="social-account-chip"><PlatformIcon platform={a.platform}/>{a.url?<a href={a.url} target="_blank" rel="noreferrer">{a.label}</a>:a.label}{a.language&&<small>{a.language}</small>}</span>)}<p>Aynı platformdaki hesaplar bu profilde ortak yayın planını kullanır.</p></div>}</section>;
+ return <DropdownMenu><DropdownMenuTrigger asChild><button type="button" className="profile-select-trigger" aria-label={`İçerik profili: ${profile?.name||'Profil seç'}`}><ProfileAvatar profile={profile}/><span>{profile?.name||'Profil seç'}</span><ChevronDown className="profile-select-chevron" size={15}/></button></DropdownMenuTrigger>
+ <DropdownMenuContent className="profile-select-menu" align="start" sideOffset={8} collisionPadding={12}>
+  <DropdownMenuRadioGroup value={selected} onValueChange={onSelect}>{profiles.map(p=><DropdownMenuRadioItem key={p.id} value={p.id} className="profile-select-option" textValue={p.name}><ProfileAvatar profile={p}/><span className="profile-option-name">{p.name}</span></DropdownMenuRadioItem>)}</DropdownMenuRadioGroup>
+  <DropdownMenuSeparator/>
+  <DropdownMenuItem className="profile-menu-action" onSelect={onManage}><Users size={16}/>Profilleri düzenle</DropdownMenuItem>
+  <DropdownMenuItem className="profile-menu-action profile-menu-create" onSelect={onCreate}><Plus size={16}/>Yeni profil ekle</DropdownMenuItem>
+ </DropdownMenuContent></DropdownMenu>;
 }
-export function ProfileManager({profiles,onSaved,close}:{profiles:ContentProfile[];onSaved:(id:string)=>Promise<void>;close:()=>void}) {
- const [editing,setEditing]=useState<ContentProfile|null|undefined>(undefined);
+export function ProfileManager({profiles,onSaved,close,startNew=false}:{startNew?:boolean;profiles:ContentProfile[];onSaved:(id:string)=>Promise<void>;close:()=>void}) {
+ const [editing,setEditing]=useState<ContentProfile|null|undefined>(startNew?null:undefined);
  return <Dialog title={editing===undefined?'İçerik profilleri':editing?'Profili düzenle':'Yeni profil'} close={close}>{editing===undefined?<div className="form-stack"><p className="muted">Kişisel hesabın, projelerin ve farklı dillerdeki hesapların için ayrı takvimler oluştur. Sponsorlar ve finans çalışma alanında ortak kalır.</p><div className="profile-list">{profiles.map(p=><button key={p.id} className="profile-list-item" onClick={()=>setEditing(p)}><ProfileAvatar profile={p}/><span><strong>{p.name}</strong><small>{p.accounts.length} sosyal hesap · Düzenle</small></span></button>)}</div><Button onClick={()=>setEditing(null)}><Plus size={16}/>Yeni profil</Button></div>:<ProfileForm item={editing} onSaved={onSaved} back={()=>setEditing(undefined)}/>}</Dialog>;
 }
 function ProfileForm({item,onSaved,back}:{item:ContentProfile|null;onSaved:(id:string)=>Promise<void>;back:()=>void}) {

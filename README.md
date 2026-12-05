@@ -176,7 +176,7 @@ Sunucu yöneticileri, kaynakları doğrulanmış toplu mutabakat dosyalarını �
 
 ### Birden fazla içerik profili
 
-Kişisel hesabını, projelerini ve klon hesaplarını **İçerik takvimi → Profilleri yönet** bölümünde ayrı profillere ayır. Her profilin kendi haftalık düzeni ve tarihli içerikleri vardır. Profil görseli yükleyebilir, sosyal hesap adlarını, dillerini ve bağlantılarını ekleyebilirsin.
+Kişisel hesabını, projelerini ve klon hesaplarını **Header’daki profil menüsü → Yeni profil ekle** bölümünde ayrı profillere ayır. Her profilin kendi haftalık düzeni ve tarihli içerikleri vardır. Profil görseli yükleyebilir, sosyal hesap adlarını, dillerini ve bağlantılarını ekleyebilirsin.
 
 Aynı içeriği aynı anda paylaşan Türkçe ve İngilizce hesaplar tek profilde ortak takvimi kullanabilir. Aynı platformdaki hesaplar için bir yayın kaydı tutulur. Yayın durumu da ortaktır; ayrı gün veya ayrı durum takibi gerekiyorsa farklı profiller oluştur.
 

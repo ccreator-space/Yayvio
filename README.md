@@ -172,3 +172,14 @@ Bu proje henüz bir açık kaynak lisansı yayımlamıyor. Kullanım koşulları
 Güncellemeden önce `node dist/server/backup.js` ile yedek al. Uygulama açılışında SQLite şeması mevcut tabloları koruyarak yükseltilir. Hesaplar otomatik bakiye ile doldurulmaz; eski tahsilatlar, hesapla eşleştirilene kadar sponsor raporlarında kalır.
 
 Sunucu yöneticileri, kaynakları doğrulanmış toplu mutabakat dosyalarını önce `node dist/server/reconcile.js manifest.json --check`, ardından aynı komutu `--check` olmadan çalıştırarak uygulayabilir. Komut işlem öncesi yedek alır; beklenen kayıt sayıları veya bakiye kontrolü tutmazsa değişiklikleri geri alır. Aynı dosyanın ikinci kez uygulanması tekrar kayıt oluşturmaz. Kişisel ekstreleri ve mutabakat dosyalarını Git deposunun dışında tut.
+
+
+### Birden fazla içerik profili
+
+Kişisel hesabını, projelerini ve klon hesaplarını **İçerik takvimi → Profilleri yönet** bölümünde ayrı profillere ayır. Her profilin kendi haftalık düzeni ve tarihli içerikleri vardır. Profil görseli yükleyebilir, sosyal hesap adlarını, dillerini ve bağlantılarını ekleyebilirsin.
+
+Aynı içeriği aynı anda paylaşan Türkçe ve İngilizce hesaplar tek profilde ortak takvimi kullanabilir. Aynı platformdaki hesaplar için bir yayın kaydı tutulur. Yayın durumu da ortaktır; ayrı gün veya ayrı durum takibi gerekiyorsa farklı profiller oluştur.
+
+Sponsorlar, tahsilatlar ve hesap bakiyeleri çalışma alanında ortaktır. Sponsorlu bir içeriği istediğin profile bağlayabilir, ücretini bir kez takip edebilirsin. Profil seçimi sosyal medyada otomatik paylaşım yapmaz; yayın planını düzenler.
+
+Mevcut kurulumlar güncellendiğinde içerikler ve geçmiş takvim düzenleri **Ana profil** altında korunur. Yeni profiller boş takvimle başlar; **Takvimi düzenle** ile kendi yayın günlerini belirleyebilirsin. Profil görselleri SQLite veritabanında saklanır ve veritabanı yedeğine dahildir.

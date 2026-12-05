@@ -23,7 +23,7 @@ export type Db = ReturnType<typeof openDb>;
 
 function migrate(db: Database.Database) {
   const version = db.pragma("user_version", { simple: true }) as number;
-  if (version > 6) throw new Error(`Database schema ${version} is newer than this app`);
+  if (version > 7) throw new Error(`Database schema ${version} is newer than this app`);
   db.transaction(() => {
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
@@ -121,7 +121,7 @@ function migrate(db: Database.Database) {
     UPDATE transactions SET applied_minor = amount_minor, applied_currency = currency
       WHERE publication_id IS NOT NULL AND kind IN ('income', 'credit') AND applied_minor IS NULL;
   `);
-  db.exec(`
+  if (version < 7) db.exec(`
     DROP INDEX IF EXISTS idx_publications_slot;
     CREATE UNIQUE INDEX idx_publications_slot ON publications(planned_date, slot_id)
       WHERE slot_id IS NOT NULL AND status != 'cancelled' AND deleted_at IS NULL;
@@ -152,6 +152,37 @@ function migrate(db: Database.Database) {
   `);
   const columns = db.prepare("PRAGMA table_info(publications)").all() as Array<{name:string}>;
   if (!columns.some(c=>c.name==='review_status')) db.exec("ALTER TABLE publications ADD COLUMN review_status TEXT NOT NULL DEFAULT 'none' CHECK(review_status IN ('none','upcoming','review','approved'))");
-  if (version < 6) db.pragma("user_version = 6");
+  if (version < 7) {
+    db.exec(`
+      CREATE TABLE content_profiles (
+        id TEXT PRIMARY KEY, name TEXT NOT NULL, avatar_url TEXT,
+        accounts_json TEXT NOT NULL DEFAULT '[]', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+      INSERT INTO content_profiles(id,name) VALUES('default','Ana profil');
+      ALTER TABLE publications ADD COLUMN profile_id TEXT NOT NULL DEFAULT 'default';
+      ALTER TABLE schedule_slots ADD COLUMN profile_id TEXT NOT NULL DEFAULT 'default';
+      CREATE TABLE schedule_revisions_v7 (
+        id TEXT PRIMARY KEY, profile_id TEXT NOT NULL DEFAULT 'default' REFERENCES content_profiles(id),
+        effective_from TEXT NOT NULL, slots_json TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(profile_id,effective_from)
+      );
+      INSERT INTO schedule_revisions_v7(id,effective_from,slots_json,created_at)
+        SELECT id,effective_from,slots_json,created_at FROM schedule_revisions;
+      DROP TABLE schedule_revisions;
+      ALTER TABLE schedule_revisions_v7 RENAME TO schedule_revisions;
+      CREATE TRIGGER publication_profile_insert BEFORE INSERT ON publications
+        WHEN NOT EXISTS(SELECT 1 FROM content_profiles WHERE id=NEW.profile_id)
+        BEGIN SELECT RAISE(ABORT,'Unknown content profile'); END;
+      CREATE TRIGGER publication_profile_update BEFORE UPDATE OF profile_id ON publications
+        WHEN NOT EXISTS(SELECT 1 FROM content_profiles WHERE id=NEW.profile_id)
+        BEGIN SELECT RAISE(ABORT,'Unknown content profile'); END;
+      CREATE INDEX idx_publications_profile_date ON publications(profile_id,planned_date);
+    `);
+    db.pragma("user_version = 7");
+  }
+  db.exec(`DROP INDEX IF EXISTS idx_publications_slot;
+    CREATE UNIQUE INDEX idx_publications_slot ON publications(profile_id,planned_date,slot_id)
+      WHERE slot_id IS NOT NULL AND status != 'cancelled' AND deleted_at IS NULL;`);
   })();
 }

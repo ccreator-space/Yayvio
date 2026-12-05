@@ -1,3 +1,4 @@
+import { profileRoutes, profileExists } from "./profiles.js";
 import { financialRoutes } from "./financial-routes.js";
 import { saveMovement } from "./ledger.js";
 import { Hono } from "hono";
@@ -36,9 +37,9 @@ const textValue = (value: unknown, max = 1000) => typeof value === "string" ? va
 const positiveMinor = (value: unknown) => typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 const nonnegativeMinor = (value: unknown) => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 const slugify = (value: string) => value.toLocaleLowerCase("tr").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "sponsor";
-const savedSlots = (db: Db, date?: string): Slot[] => {
-  const revision = date ? db.prepare("SELECT slots_json FROM schedule_revisions WHERE effective_from<=? ORDER BY effective_from DESC LIMIT 1").get(date) as {slots_json:string} | undefined : undefined;
-  return revision ? JSON.parse(revision.slots_json) as Slot[] : db.prepare("SELECT id, weekday, platform, format, label, sort_order FROM schedule_slots ORDER BY (weekday + 6) % 7, sort_order, created_at").all() as Slot[];
+const savedSlots = (db: Db, date?: string, profileId = "default"): Slot[] => {
+  const revision = date ? db.prepare("SELECT slots_json FROM schedule_revisions WHERE profile_id=? AND effective_from<=? ORDER BY effective_from DESC LIMIT 1").get(profileId,date) as {slots_json:string} | undefined : undefined;
+  return revision ? JSON.parse(revision.slots_json) as Slot[] : db.prepare("SELECT id, weekday, platform, format, label, sort_order FROM schedule_slots WHERE profile_id=? ORDER BY (weekday + 6) % 7, sort_order, created_at").all(profileId) as Slot[];
 };
 
 export function createApp(db: Db) {
@@ -180,12 +181,17 @@ export function createApp(db: Db) {
   });
 
   financialRoutes(app, db);
+  profileRoutes(app, db);
   app.get("/api/schedule-template", c => {
     const date=c.req.query("date"); if (!validDate(date)) return c.json({error:"Geçerli tarih seç."},400);
-    return c.json({slots:savedSlots(db,mondayOf(date)), revisions:db.prepare("SELECT id,effective_from FROM schedule_revisions ORDER BY effective_from DESC").all()});
+    const profileId=c.req.query("profile") || "default";
+    if(!profileExists(db,profileId))return c.json({error:"Profil bulunamadı."},404);
+    return c.json({slots:savedSlots(db,mondayOf(date),profileId), revisions:db.prepare("SELECT id,effective_from FROM schedule_revisions WHERE profile_id=? ORDER BY effective_from DESC").all(profileId)});
   });
   app.put("/api/schedule-template", async c => {
     const body=await c.req.json().catch(()=>({}));
+    const profileId=body.profile_id ?? "default";
+    if(!profileExists(db,profileId))return c.json({error:"Profil bulunamadı."},404);
     if (!validDate(body.effective_from) || mondayOf(body.effective_from)!==body.effective_from || !Array.isArray(body.slots) || body.slots.length>100) return c.json({error:"Başlangıç için pazartesi günü ve geçerli yayın yuvaları seç."},400);
     const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Istanbul"}).format(new Date());
     if(body.effective_from<mondayOf(today)) return c.json({error:"Takvim değişikliği bu haftadan veya sonraki bir haftadan başlamalı."},400);
@@ -195,7 +201,7 @@ export function createApp(db: Db) {
       ids.add(slot.id);
     }
     const slots=body.slots.map((slot:Slot,index:number)=>({id:slot.id,weekday:slot.weekday,platform:slot.platform,format:slot.format,label:textValue(slot.label,120),sort_order:index}));
-    db.transaction(()=>{db.prepare("INSERT INTO schedule_revisions(id,effective_from,slots_json) VALUES(?,?,?) ON CONFLICT(effective_from) DO UPDATE SET slots_json=excluded.slots_json").run(randomUUID(),body.effective_from,JSON.stringify(slots));log('schedule',body.effective_from,'update',c.get('user').id);})();
+    db.transaction(()=>{db.prepare("INSERT INTO schedule_revisions(id,profile_id,effective_from,slots_json) VALUES(?,?,?,?) ON CONFLICT(profile_id,effective_from) DO UPDATE SET slots_json=excluded.slots_json").run(randomUUID(),profileId,body.effective_from,JSON.stringify(slots));log('schedule',profileId+':'+body.effective_from,'update',c.get('user').id);})();
     return c.json({ok:true});
   });
   app.patch('/api/publications/:id/review',async c=>{
@@ -262,6 +268,8 @@ export function createApp(db: Db) {
   });
 
   app.get("/api/schedule", (c) => {
+    const profileId=c.req.query("profile") || "default";
+    if(!profileExists(db,profileId))return c.json({error:"Profil bulunamadı."},404);
     const requested = c.req.query("week");
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
     const monday = mondayOf(validDate(requested) ? requested : today);
@@ -270,22 +278,24 @@ export function createApp(db: Db) {
     const endString = end.toISOString().slice(0, 10);
     const publications = db.prepare(`SELECT publications.*, sponsors.name AS sponsor_name FROM publications
       LEFT JOIN sponsors ON sponsors.id = publications.sponsor_id
-      WHERE publications.deleted_at IS NULL AND planned_date BETWEEN ? AND ? ORDER BY planned_date, platform`).all(monday, endString) as Publication[];
-    return c.json({ monday, slots: slotsForWeek(monday, savedSlots(db,monday)), publications });
+      WHERE publications.deleted_at IS NULL AND publications.profile_id=? AND planned_date BETWEEN ? AND ? ORDER BY planned_date, platform`).all(profileId,monday, endString) as Publication[];
+    return c.json({ monday, profile_id:profileId, slots: slotsForWeek(monday, savedSlots(db,monday,profileId)), publications });
   });
   app.get("/api/available", (c) => {
+    const profileId=c.req.query("profile") || "default";
+    if(!profileExists(db,profileId))return c.json({error:"Profil bulunamadı."},404);
     const platform = c.req.query("platform") || "YouTube";
     const format = c.req.query("format") || "long";
     const limit = Math.min(Math.max(Number(c.req.query("limit") || 6), 1), 20);
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
     const firstWeek = mondayOf(today);
     const occupied = new Set((db.prepare(`SELECT planned_date || ':' || slot_id AS key FROM publications
-      WHERE deleted_at IS NULL AND status != 'cancelled' AND slot_id IS NOT NULL AND planned_date >= ?`).all(today) as Array<{ key: string }>).map((row) => row.key));
+      WHERE deleted_at IS NULL AND profile_id=? AND status != 'cancelled' AND slot_id IS NOT NULL AND planned_date >= ?`).all(profileId,today) as Array<{ key: string }>).map((row) => row.key));
     const available: ReturnType<typeof slotsForWeek> = [];
     for (let week = 0; week < 24 && available.length < limit; week++) {
       const start = new Date(`${firstWeek}T12:00:00Z`);
       start.setUTCDate(start.getUTCDate() + week * 7);
-      const slots = slotsForWeek(start.toISOString().slice(0, 10), savedSlots(db,start.toISOString().slice(0, 10)));
+      const slots = slotsForWeek(start.toISOString().slice(0, 10), savedSlots(db,start.toISOString().slice(0, 10),profileId));
       for (const slot of slots) {
         if (slot.platform === platform && slot.format === format && slot.date >= today && !occupied.has(`${slot.date}:${slot.id}`)) available.push(slot);
         if (available.length >= limit) break;
@@ -295,23 +305,29 @@ export function createApp(db: Db) {
   });
   app.get("/api/publications", (c) => {
     const sponsorId = c.req.query("sponsor");
-    const rows = (sponsorId ? db.prepare("SELECT * FROM publications WHERE sponsor_id = ? AND deleted_at IS NULL ORDER BY planned_date DESC").all(sponsorId) : db.prepare("SELECT * FROM publications WHERE deleted_at IS NULL ORDER BY planned_date DESC LIMIT 200").all()) as Publication[];
+    const profileId=c.req.query("profile");
+    if(profileId&&!profileExists(db,profileId))return c.json({error:"Profil bulunamadı."},404);
+    const conditions=["deleted_at IS NULL"];const params:string[]=[];
+    if(sponsorId){conditions.push("sponsor_id=?");params.push(sponsorId);}
+    if(profileId){conditions.push("profile_id=?");params.push(profileId);}
+    const rows=db.prepare(`SELECT * FROM publications WHERE ${conditions.join(" AND ")} ORDER BY planned_date DESC ${sponsorId?'':'LIMIT 200'}`).all(...params) as Publication[];
     const transactions = (sponsorId ? db.prepare("SELECT * FROM transactions WHERE sponsor_id = ?").all(sponsorId) : db.prepare("SELECT * FROM transactions").all()) as Transaction[];
     return c.json({ publications: rows.map((publication) => ({ ...publication, ...publicationPayment(publication, transactions) })) });
   });
   app.post("/api/publications", async (c) => {
     const body = await c.req.json().catch(() => ({})) as Record<string, unknown>;
+    body.profile_id ??= "default";
     body.slot_id = resolvedSlotId(body, db);
     const error = validatePublication(body, db);
     if (error) return c.json({ error }, 400);
     const id = randomUUID();
     try {
       db.prepare(`INSERT INTO publications
-        (id, sponsor_id, platform, format, slot_id, title, planned_date, published_date, status, url, fee_minor, currency, notes, review_status)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+        (id, sponsor_id, platform, format, slot_id, title, planned_date, published_date, status, url, fee_minor, currency, notes, review_status, profile_id)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
           id, body.sponsor_id || null, body.platform, body.format, body.slot_id || null, textValue(body.title, 240), body.planned_date,
           body.status === "published" ? (body.published_date || body.planned_date) : null,
-          body.status, textValue(body.url, 1000) || null, body.sponsor_id ? body.fee_minor : 0, body.currency, textValue(body.notes, 5000), body.review_status || "none",
+          body.status, textValue(body.url, 1000) || null, body.sponsor_id ? body.fee_minor : 0, body.currency, textValue(body.notes, 5000), body.review_status || "none", body.profile_id,
         );
     } catch (error) {
       if (String(error).includes("UNIQUE")) return c.json({ error: "Bu yayın yuvası dolu." }, 409);
@@ -322,17 +338,19 @@ export function createApp(db: Db) {
   });
   app.patch("/api/publications/:id", async (c) => {
     const id = c.req.param("id");
-    if (!db.prepare("SELECT 1 FROM publications WHERE id = ? AND deleted_at IS NULL").get(id)) return c.json({ error: "Yayın bulunamadı." }, 404);
+    const old=db.prepare("SELECT profile_id FROM publications WHERE id = ? AND deleted_at IS NULL").get(id) as {profile_id:string}|undefined;
+    if (!old) return c.json({ error: "Yayın bulunamadı." }, 404);
     const body = await c.req.json().catch(() => ({})) as Record<string, unknown>;
+    body.profile_id ??= old.profile_id;
     body.slot_id = resolvedSlotId(body, db);
     const error = validatePublication(body, db);
     if (error) return c.json({ error }, 400);
     try {
       db.prepare(`UPDATE publications SET sponsor_id = ?, platform = ?, format = ?, slot_id = ?, title = ?, planned_date = ?,
-        published_date = ?, status = ?, url = ?, fee_minor = ?, currency = ?, notes = ?, review_status = COALESCE(?, review_status), updated_at = CURRENT_TIMESTAMP WHERE id = ?`).run(
+        published_date = ?, status = ?, url = ?, fee_minor = ?, currency = ?, notes = ?, review_status = COALESCE(?, review_status), profile_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`).run(
           body.sponsor_id || null, body.platform, body.format, body.slot_id || null, textValue(body.title, 240), body.planned_date,
           body.status === "published" ? (body.published_date || body.planned_date) : null,
-          body.status, textValue(body.url, 1000) || null, body.sponsor_id ? body.fee_minor : 0, body.currency, textValue(body.notes, 5000), body.review_status || null, id,
+          body.status, textValue(body.url, 1000) || null, body.sponsor_id ? body.fee_minor : 0, body.currency, textValue(body.notes, 5000), body.review_status || null, body.profile_id, id,
         );
     } catch (error) {
       if (String(error).includes("UNIQUE")) return c.json({ error: "Bu yayın yuvası dolu." }, 409);
@@ -436,12 +454,13 @@ export function createApp(db: Db) {
 }
 
 function validatePublication(body: Record<string, unknown>, db: Db): string | null {
+  if(!profileExists(db,body.profile_id))return "Profil bulunamadı.";
   if (!textValue(body.title, 240) || !validDate(body.planned_date) || !statusOk(body.status) || !currencyOk(body.currency) || !nonnegativeMinor(body.fee_minor))
     return "Başlık, tarih, durum, para birimi veya ücret geçersiz.";
   if (body.review_status !== undefined && !["none","upcoming","review","approved"].includes(String(body.review_status))) return "Kazanç onay durumu geçersiz.";
   if (!isUrl(body.url)) return "Geçerli yayın bağlantısı girin.";
   if (body.status === "published" && body.published_date && !validDate(body.published_date)) return "Gerçek yayın tarihi geçersiz.";
-  const slot = body.slot_id ? savedSlots(db,String(body.planned_date)).find((s) => s.id === body.slot_id) : null;
+  const slot = body.slot_id ? savedSlots(db,String(body.planned_date),String(body.profile_id || "default")).find((s) => s.id === body.slot_id) : null;
   if (body.slot_id && (!slot || slot.platform !== body.platform || slot.format !== body.format || new Date(`${body.planned_date}T12:00:00Z`).getUTCDay() !== slot.weekday))
     return "Seçilen yayın yuvası tarih veya platformla eşleşmiyor.";
   if (!body.slot_id && (typeof body.platform !== "string" || typeof body.format !== "string" || !platforms.has(body.platform)))
@@ -453,7 +472,7 @@ function validatePublication(body: Record<string, unknown>, db: Db): string | nu
 
 function resolvedSlotId(body: Record<string, unknown>, db: Db): string | null {
   if (!validDate(body.planned_date) || typeof body.platform !== "string" || typeof body.format !== "string") return null;
-  const slots = savedSlots(db,String(body.planned_date));
+  const slots = savedSlots(db,String(body.planned_date),String(body.profile_id || "default"));
   const requested = typeof body.slot_id === "string" ? slots.find((slot) => slot.id === body.slot_id) : undefined;
   if (requested && requested.platform===body.platform && requested.format===body.format && requested.weekday===new Date(`${body.planned_date}T12:00:00Z`).getUTCDay()) return requested.id;
   const weekday = new Date(`${body.planned_date}T12:00:00Z`).getUTCDay();

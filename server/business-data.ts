@@ -111,6 +111,7 @@ export function validateBusinessData(input: unknown, db: Db): asserts input is B
 }
 
 export function replaceBusinessData(db: Db, input: unknown) {
+  if (db.prepare("SELECT 1 FROM content_profiles WHERE id != 'default' LIMIT 1").get()) throw new Error("Multiple content profiles exist. Restore a full database backup instead of replacing business data.");
   if (db.prepare("SELECT 1 FROM money_movements LIMIT 1").get()) throw new Error("Account ledger exists. Restore a full database backup instead of replacing business data.");
   validateBusinessData(input, db);
   const manifest = input;

@@ -1,6 +1,7 @@
-import { useEffect, useState, useId, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useState, useId, Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
+import { EditorSheet } from './EditorSheet';
 import { Button, Card, CardContent, Input } from 'poyraz-ui/atoms';
-import { ArrowRightLeft, Plus, Wallet, X } from 'lucide-react';
+import { ArrowRightLeft, Plus, Wallet } from 'lucide-react';
 export type Account = {id:string;name:string;currency:'USD'|'TRY';kind:string;opening_minor:number;opening_on:string;tax_bps:number;tax_from:string|null;archived:number;balance_minor:number};
 type Movement = {id:string;kind:string;from_account_id:string|null;to_account_id:string|null;amount_minor:number;received_minor:number;fee_minor:number;tax_minor:number;occurred_on:string;note:string;transaction_id:string|null;from_name:string;to_name:string;from_currency:'USD'|'TRY';to_currency:'USD'|'TRY';sponsor_id:string;publication_id:string;publication_title:string;applied_minor:number|null};
 type Ledger = {accounts:Account[];movements:Movement[];totals:Record<'USD'|'TRY',{active:number;archived:number;fees:number;tax:number;withdrawals:number}>;unassigned:{count:number};checks:Array<{id:string;account_name:string;currency:'USD'|'TRY';occurred_on:string;actual_minor:number;expected_minor:number}>};
@@ -11,8 +12,11 @@ export const today = () => new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Ist
 export const amount = (n:number,c:string) => new Intl.NumberFormat('tr-TR',{style:'currency',currency:c}).format(n/100);
 const minor=(s:string)=>Math.round(Number(s.trim().replace(',','.'))*100);
 const labels:Record<string,string>={receipt:'Sponsor tahsilatı',deposit:'Geçmiş banka girişi',transfer:'Hesaplar arası transfer',withdrawal:'Kişisel çekim',expense:'İşletme gideri',adjustment:'Bakiye düzeltmesi'};
-export function Field({label,children}:{label:string;children:ReactNode}) {const id=useId(); return <div className="field"><label htmlFor={id}>{label}</label>{isValidElement(children)?cloneElement(children as ReactElement<{id:string}>,{id}):children}</div>;}
-export function Dialog({title,close,children}:{title:string;close:()=>void;children:ReactNode}) {return <div className="modal-backdrop"><section role="dialog" aria-modal="true" aria-label={title} className="modal-panel"><div className="modal-head"><h2>{title}</h2><button className="icon-button" aria-label="Kapat" onClick={close}><X size={20}/></button></div>{children}</section></div>;}
+export function Field({label,children}:{label:string;children:ReactNode}) {
+ const generated=useId(); const elements=Children.toArray(children); const first=elements.find(isValidElement) as ReactElement<{id?:string}>|undefined; const id=first?.props.id||generated;
+ return <div className="field"><label htmlFor={id}>{label}</label>{elements.map(child=>child===first?cloneElement(child as ReactElement<{id:string}>,{id}):child)}</div>;
+}
+export function Dialog({title,close,children,guardChanges=true}:{title:string;close:()=>void;children:ReactNode;guardChanges?:boolean}) {return <EditorSheet title={title} close={close} guardChanges={guardChanges}>{children}</EditorSheet>;}
 export function AccountsPage({sponsors,currency,rate,onChanged,initialMovementId}:{initialMovementId?:string|null;sponsors:Sponsor[];currency:'USD'|'TRY';rate:{usdTry:number}|null;onChanged:()=>void}) {
   const [data,setData]=useState<Ledger|null>(null),[error,setError]=useState(''),[modal,setModal]=useState<'account'|'movement'|'check'|null>(null),[editing,setEditing]=useState<Account|Movement|null>(null),[filter,setFilter]=useState(''),[showArchive,setShowArchive]=useState(true);
   const load=()=>financeApi<Ledger>('/ledger').then(setData).catch(e=>setError(e.message));

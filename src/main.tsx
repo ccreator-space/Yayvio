@@ -1,12 +1,15 @@
 import { ProfileSelect, ProfileManager, type ContentProfile } from "./Profiles";
 import { AccountsPage, type Account } from "./Accounts";
 import { ScheduleEditor, PlatformIcon } from "./ScheduleEditor";
-import React, { useCallback, useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Textarea } from "poyraz-ui/atoms";
-import { CalendarDays, ChartNoAxesCombined, ChevronLeft, ChevronRight, CircleDollarSign, Clapperboard, LogOut, Plus, Search, Trash2, Users, X as CloseIcon } from "lucide-react";
+import { Button, Card, CardContent, CardHeader, CardTitle, Input, Textarea } from "poyraz-ui/atoms";
+import { CalendarDays, ChartNoAxesCombined, ChevronLeft, ChevronRight, CircleDollarSign, Clapperboard, LayoutGrid, List, SlidersHorizontal, ArrowUpRight, LogOut, Plus, Search, Trash2, Users, X as CloseIcon } from "lucide-react";
 import "poyraz-ui/preset.css";
 import "./style.css";
+import "./yayvio.css";
+import { calendarEntries, calendarTime } from "./calendar-view";
+import wordmark from "../assets/brand/v1/logo/wordmark-black.svg";
 import { Onboarding, type OnboardingStatus } from "./Onboarding";
 
 type Currency = "TRY" | "USD";
@@ -154,9 +157,9 @@ function App() {
 
   return <div className="app-shell">
     <aside className="sidebar">
-      <div className="brand-mark"><img className="brand-logo" src="/logo.png" alt="" /><span><strong>Yayvio</strong><small>{onboarding.workspaceName}</small></span></div>
+      <div className="brand-mark"><img className="brand-logo" src="/logo.png" alt="" /><span><img className="brand-wordmark" src={wordmark} alt="Yayvio" /><small>{onboarding.workspaceName}</small></span></div>
       
-      <nav>{menu.map(({ key, label, icon: Icon }) => <button key={key} className={`nav-item ${page === key ? "active" : ""}`} onClick={() => { setPage(key); setAccountMovementId(null); setSelectedSponsorId(null); if (key === "dashboard") setWeek(todayIstanbul()); }}><Icon size={18} /> {label}</button>)}</nav>
+      <nav aria-label="Ana menü">{menu.map(({ key, label, icon: Icon }) => <button key={key} aria-label={label} aria-current={page === key ? "page" : undefined} className={`nav-item ${page === key ? "active" : ""}`} onClick={() => { setPage(key); setAccountMovementId(null); setSelectedSponsorId(null); if (key === "dashboard") setWeek(todayIstanbul()); }}><Icon size={18} /> {label}</button>)}</nav>
       <div className="sidebar-spacer" />
       <div className="sidebar-foot"><div className="avatar">{accountInitials}</div><div className="user-meta"><strong>{accountName}</strong><small>{user.email}</small></div><button className="icon-button" title="Çıkış yap" onClick={async () => { await post("/logout", {}); setUser(null); }}><LogOut size={18} /></button></div>
     </aside>
@@ -164,14 +167,14 @@ function App() {
       <header className="topbar"><div className="topbar-context"><h1>{headline}</h1><ProfileSelect profiles={profiles} selected={profileId} onSelect={selectProfile} onManage={()=>setProfileManager('manage')} onCreate={()=>setProfileManager('new')}/></div><div className="topbar-actions"><CurrencySwitch value={displayCurrency} onChange={setDisplayCurrency} /><span className="today-chip">{trDate(todayIstanbul())}</span><Button onClick={() => openPublication()}><Plus size={17} /> Yeni içerik</Button></div></header>
       {error && <div className="error-banner">{error}<button onClick={() => setError("")}><CloseIcon size={16} /></button></div>}
       {page === "dashboard" && <DashboardPage profileName={profiles.find(p=>p.id===profileId)?.name||"Ana profil"} data={dashboard} schedule={schedule} sponsors={sponsors} rate={rate} displayCurrency={displayCurrency} onCalendar={() => setPage("calendar")} onSponsor={(id) => { setSelectedSponsorId(id); setPage("sponsors"); }} onAdd={() => openPublication()} />}
-      {page === "calendar" && <CalendarPage profile={profiles.find(p=>p.id===profileId)} schedule={schedule?.profile_id===profileId?schedule:null} onWeek={setWeek} onAdd={openPublication} onEditSchedule={() => setScheduleEditor(true)} />}
+      {page === "calendar" && <CalendarPage key={profileId} profile={profiles.find(p=>p.id===profileId)} schedule={schedule?.profile_id===profileId?schedule:null} onWeek={setWeek} onAdd={openPublication} onEditSchedule={() => setScheduleEditor(true)} />}
       {page === "sponsors" && (currentSponsor ? <SponsorDetail profileId={profileId} profiles={profiles} key={`${currentSponsor.id}-${revision}`} sponsor={currentSponsor} rate={rate} displayCurrency={displayCurrency} onBack={() => setSelectedSponsorId(null)} onEdit={() => { setError(""); setModal("sponsor"); }} onDelete={() => void deleteSponsor(currentSponsor)} onAddPublication={() => openPublication()} onAddSlotPublication={(slot) => openPublication(slot)} onAddTransaction={() => openTransaction()} onAddPayment={(publication) => openTransaction(undefined, publication)} onEditTransaction={openTransaction} onEditPublication={(item) => openPublication(undefined, item)} /> : <SponsorsPage sponsors={sponsors.filter((s) => s.name.toLocaleLowerCase("tr").includes(search.toLocaleLowerCase("tr")))} search={search} rate={rate} displayCurrency={displayCurrency} onSearch={setSearch} onSelect={setSelectedSponsorId} onAdd={() => { setError(""); setModal("sponsor"); }} />)}
       {page === "finance" && <FinancePage dashboard={dashboard} transactions={transactions} rate={rate} displayCurrency={displayCurrency} onAdd={() => openTransaction()} onEdit={openTransaction} />}
       {page === "accounts" && <AccountsPage initialMovementId={accountMovementId} sponsors={sponsors} currency={displayCurrency} rate={rate} onChanged={() => {void refresh();setRevision(n=>n+1);}} />}
     </main>
     {profileManager && <ProfileManager startNew={profileManager==='new'} profiles={profiles} close={()=>setProfileManager(null)} onSaved={async id=>{const r=await api<{profiles:ContentProfile[]}>("/profiles");setProfiles(r.profiles);selectProfile(id);setProfileManager(null);await refresh();}}/>}
     {scheduleEditor && <ScheduleEditor profileId={profileId} close={() => setScheduleEditor(false)} onSaved={async()=>{await refresh();setRevision(n=>n+1);}}/>}
-    {modal && <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) closeModal(); }}><div className="modal-panel"><div className="modal-head"><div><h2>{modal === "sponsor" ? currentSponsor ? "Sponsoru düzenle" : "Yeni sponsor" : modal === "publication" ? editingPublication ? "İçeriği düzenle" : "Yeni içerik" : editingTransaction ? "İşlemi düzenle" : "Yeni işlem"}</h2></div><button className="icon-button" onClick={closeModal}><CloseIcon size={21} /></button></div>
+    {modal && <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) closeModal(); }}><div className="modal-panel"><div className="modal-head"><div><h2>{modal === "sponsor" ? currentSponsor ? "Sponsoru düzenle" : "Yeni sponsor" : modal === "publication" ? editingPublication ? "İçeriği düzenle" : "Yeni içerik" : editingTransaction ? "İşlemi düzenle" : "Yeni işlem"}</h2></div><button className="icon-button" aria-label="Pencereyi kapat" onClick={closeModal}><CloseIcon size={21} /></button></div>
       {error && <div className="form-error">{error}</div>}
       {modal === "sponsor" && <SponsorForm sponsor={currentSponsor} busy={busy} onSubmit={async (data) => { setBusy(true); setError(""); try { if (currentSponsor) await patch(`/sponsors/${currentSponsor.id}`, data); else await post("/sponsors", data); await afterSave(); } catch (e) { setError((e as Error).message); } finally { setBusy(false); } }} />}
       {modal === "publication" && <PublicationForm profiles={profiles} defaultProfile={profileId} sponsors={sponsors} slot={presetSlot} item={editingPublication} defaultSponsor={page === "sponsors" ? selectedSponsorId : null} busy={busy} onDelete={editingPublication ? () => void deletePublication(editingPublication) : undefined} onSubmit={async (data) => { setBusy(true); setError(""); try { if (editingPublication) await patch(`/publications/${editingPublication.id}`, data); else await post("/publications", data); await afterSave(); } catch (e) { setError((e as Error).message); } finally { setBusy(false); } }} />}
@@ -207,42 +210,40 @@ function AmountCards({ data, rate, displayCurrency }: { data: Money; rate: Rate;
 }
 
 function DashboardPage({ profileName, data, schedule, sponsors, rate, displayCurrency, onCalendar, onSponsor, onAdd }: { profileName:string; data: Dashboard | null; schedule: Schedule | null; sponsors: Sponsor[]; rate: Rate; displayCurrency: Currency; onCalendar: () => void; onSponsor: (id: string) => void; onAdd: () => void }) {
-  const upcoming = schedule?.publications.filter((p) => p.status === "planned").slice(0, 5) || [];
+  const upcoming = schedule?.publications.filter((p) => p.status === "planned").sort((a,b) => `${a.planned_date} ${a.planned_time || "99:99"}`.localeCompare(`${b.planned_date} ${b.planned_time || "99:99"}`)).slice(0, 5) || [];
   const platformCount = new Set(schedule?.slots.map((slot) => slot.platform) || []).size;
-  return <div className="page-stack"><div className="welcome-panel"><div><h2>Her yayın yerli yerinde.</h2><p>Haftalık içerik düzenin, sponsorlukların ve gelirlerin tek bakışta.</p><Button onClick={onCalendar} variant="outline">Takvime git <ChevronRight size={16} /></Button></div><div className="welcome-numbers"><div><strong>{schedule?.slots.length || 0}</strong><span>haftalık yayın yuvası</span></div><div><strong>{platformCount}</strong><span>aktif platform</span></div><div><strong>{sponsors.length}</strong><span>sponsor</span></div></div></div>
-    <div className="section-heading"><div><h2>Rakamlarla genel durum</h2></div></div><AmountCards data={data?.money || emptyMoney} rate={rate} displayCurrency={displayCurrency} />
+  return <div className="page-stack"><div className="welcome-panel"><div className="welcome-copy"><h2>Fikirlerin için yer aç.</h2><p>{profileName} için yayın planın ve iş birliklerin burada. Sıradaki içeriğine birlikte bakalım.</p><Button onClick={onCalendar} variant="outline">Takvimini aç <ArrowUpRight size={18} /></Button></div><img className="welcome-mascot" src="/logo.png" alt="" /><div className="welcome-numbers"><div><strong>{schedule?.slots.length || 0}</strong><span>haftalık yayın yuvası</span></div><div><strong>{platformCount}</strong><span>aktif platform</span></div><div><strong>{sponsors.length}</strong><span>sponsor</span></div></div></div>
+    <div className="section-heading"><div><h2>Finansal özet</h2></div></div><AmountCards data={data?.money || emptyMoney} rate={rate} displayCurrency={displayCurrency} />
     <div className="two-columns"><Card className="content-card"><CardHeader><div className="card-header-row"><div><CardTitle>{profileName} · Bu haftanın planı</CardTitle></div><Button size="sm" variant="outline" onClick={onCalendar}>Tümünü gör</Button></div></CardHeader><CardContent>{upcoming.length ? upcoming.map((item) => <div className="list-row" key={item.id}><span className={`platform-dot ${item.platform.toLowerCase()}`} /><div className="row-main"><strong>{item.title}</strong><small>{item.platform} · {item.sponsor_name || "Organik içerik"}</small></div><span className="row-date">{shortDate(item.planned_date)}{item.planned_time && ` · ${item.planned_time}`}</span></div>) : <Empty text="Henüz gerçek tarihli içerik eklenmedi." action="İçerik ekle" onAction={onAdd} />}</CardContent></Card>
       <Card className="content-card"><CardHeader><CardTitle>Sponsorların</CardTitle></CardHeader><CardContent>{sponsors.slice(0, 5).map((s) => <button className="sponsor-row" onClick={() => onSponsor(s.id)} key={s.id}><SponsorLogo sponsor={s} /><span><strong>{s.name}</strong><small>{s.published || 0} yayımlandı · {s.planned || 0} bekliyor</small></span><ChevronRight size={16} /></button>)}</CardContent></Card></div>
   </div>;
 }
 
-function PublicationTime({item,slot}:{item?:Publication;slot?:Slot}) {
-  if (!item) return <span className="slot-time">{slot?.time ? `${slot.time} · Planlanan` : 'Saat belirlenmedi'}</span>;
-  return <span className="slot-time">{item.status==='published'
-    ? `${item.published_date ? shortDate(item.published_date)+' · ' : ''}${item.published_time || 'Saat belirtilmedi'} · Paylaşıldı`
-    : `${item.planned_time || 'Saat belirlenmedi'} · Planlanan`}
-    {item.status==='published' && item.planned_time && <small>Planlanan: {item.planned_time}</small>}
-  </span>;
-}
+const FORMAT_LABELS: Record<string, string> = { long: "Uzun video", short: "Short", reel: "Reel", tiktok: "Video", carousel: "Karusel", teaser: "Duyuru", tip: "İpucu", post: "Gönderi", other: "Diğer" };
 function CalendarPage({ profile, schedule, onWeek, onAdd, onEditSchedule }: { profile:ContentProfile|undefined; schedule: Schedule | null; onWeek: (date: string) => void; onAdd: (slot?: Slot, item?: Publication) => void; onEditSchedule: () => void }) {
+  const [platform, setPlatform] = useState("all");
+  const [status, setStatus] = useState("all");
+  const [query, setQuery] = useState("");
+  const [showTemplates, setShowTemplates] = useState(true);
+  const [view, setView] = useState<"week" | "agenda">("week");
   if (!schedule) return <div className="loading-panel">Takvim yükleniyor…</div>;
-  const enabled=new Set([...(profile?.accounts.map(a=>a.platform)||[]),...schedule.slots.map(s=>s.platform),...schedule.publications.map(p=>p.platform)]);
-  const visiblePlatforms=enabled.size?PLATFORMS.filter(p=>enabled.has(p)):PLATFORMS;
-  const days = Array.from({ length: 7 }, (_, i) => shiftDate(schedule.monday, i));
-  const entries=(day:string,platform:string)=>{
-    const publications=schedule.publications.filter(p=>p.planned_date===day && p.platform===platform && p.status!=='cancelled');
-    const rows:Array<{slot?:Slot;item?:Publication}>=schedule.slots.filter(s=>s.date===day && s.platform===platform).map(slot=>({slot,item:publications.find(p=>p.slot_id===slot.id && p.format===slot.format)}));
-    const matched=new Set(rows.map(r=>r.item?.id));
-    rows.push(...publications.filter(p=>!matched.has(p.id)).map(item=>({item})));
-    const time=(r:{slot?:Slot;item?:Publication})=>r.item ? (r.item.status==='published' ? r.item.published_time || r.item.planned_time : r.item.planned_time) || '99:99' : r.slot?.time || '99:99';
-    return rows.sort((a,b)=>time(a).localeCompare(time(b)));
-  };
-  return <div className="page-stack"><div className="calendar-toolbar"><div><h2>{trDate(schedule.monday)} – {trDate(days[6]!)}</h2><small className="muted">Türkiye saati · UTC+3</small></div><div className="toolbar-buttons"><Button variant="outline" size="sm" onClick={onEditSchedule}>Takvimi düzenle</Button><Button variant="outline" size="sm" onClick={() => onWeek(todayIstanbul())}>Bu hafta</Button><button className="icon-button bordered" onClick={() => onWeek(shiftDate(schedule.monday, -7))} aria-label="Önceki hafta"><ChevronLeft size={19} /></button><button className="icon-button bordered" onClick={() => onWeek(shiftDate(schedule.monday, 7))} aria-label="Sonraki hafta"><ChevronRight size={19} /></button></div></div>
-    {schedule.enabled===false && <div className="date-warning">Bu profilin haftalık planı pasif. Gün ve saatlerin saklanıyor; başlamak için “Takvimi düzenle” içinden planı etkinleştirebilirsin.</div>}
-    <div className="calendar-scroll"><div className="calendar-grid" style={{gridTemplateColumns:`100px repeat(${visiblePlatforms.length}, minmax(160px, 1fr))`}}>
-      <div className="grid-head day-head">Gün</div>{visiblePlatforms.map(p=><div key={p} className={`grid-head platform-head ${p.toLowerCase()}`}><PlatformIcon platform={p}/>{p}</div>)}
-      {days.map((day,index)=><React.Fragment key={day}><div className="day-cell"><strong>{DAYS[index]}</strong><span>{shortDate(day)}</span></div>{visiblePlatforms.map(platform=><div key={`${day}-${platform}`} className="schedule-cell">{entries(day,platform).map(({slot,item})=><button key={item?.id||slot!.id} className={`slot-card ${item?.status||'empty'}`} onClick={()=>onAdd(slot,item)}><span className="slot-top"><span className="slot-format">{item?.format||slot?.format}</span>{item?<Badge variant="outline">{item.status==='published'?'Yayında':'Planlı'}</Badge>:<Plus size={15}/>}</span><PublicationTime item={item} slot={slot}/><strong>{item?.title||slot?.label}</strong>{item?.sponsor_name&&<small>{item.sponsor_name}</small>}</button>)}</div>)}</React.Fragment>)}
-    </div></div><div className="calendar-footnote">Boş yuvalar haftalık düzenini gösterir; gerçek içerik olarak sayılmaz. Bir yuvaya tıklayarak planlayabilirsin.</div>
+  const enabled = new Set([...(profile?.accounts.map(a=>a.platform)||[]), ...schedule.slots.map(s=>s.platform), ...schedule.publications.map(p=>p.platform)]);
+  const platforms = enabled.size ? PLATFORMS.filter(p=>enabled.has(p)) : PLATFORMS;
+  const days = Array.from({length:7},(_,i)=>shiftDate(schedule.monday,i));
+  const publications = schedule.publications.filter(p=>p.status!=="cancelled");
+  const published = publications.filter(p=>p.status==="published").length;
+  const entries = (day:string) => calendarEntries(schedule.slots, publications, {day, platform, status, query, showTemplates});
+  return <div className="page-stack calendar-page">
+    <div className="calendar-toolbar"><div><h2>{shortDate(schedule.monday)} — {trDate(days[6])}</h2><p className="calendar-summary"><span>{publications.length} içerik</span><span className="summary-dot"/>{published} yayında<span className="summary-dot"/>{publications.length-published} planlı</p></div><div className="toolbar-buttons"><Button variant="outline" size="sm" onClick={onEditSchedule}><SlidersHorizontal size={16}/>Haftalık düzen</Button><div className="week-navigation"><button onClick={()=>onWeek(shiftDate(schedule.monday,-7))} aria-label="Önceki hafta"><ChevronLeft size={18}/></button><button onClick={()=>onWeek(todayIstanbul())}>Bu hafta</button><button onClick={()=>onWeek(shiftDate(schedule.monday,7))} aria-label="Sonraki hafta"><ChevronRight size={18}/></button></div></div></div>
+    {schedule.enabled===false && <div className="date-warning">Haftalık düzen duraklatıldı. Kayıtların korunuyor; “Haftalık düzen” üzerinden yeniden etkinleştirebilirsin.</div>}
+    <section className="planner" aria-label="Yayın planı">
+      <div className="planner-controls"><div className="platform-filters" aria-label="Platform filtresi"><button aria-pressed={platform==="all"} onClick={()=>setPlatform("all")}>Tüm kanallar</button>{platforms.map(p=><button key={p} aria-label={p} className={p.toLowerCase()} aria-pressed={platform===p} onClick={()=>setPlatform(p)}><PlatformIcon platform={p}/><span>{p}</span></button>)}</div><div className="view-switch" aria-label="Takvim görünümü"><button aria-pressed={view==="week"} onClick={()=>setView("week")}><LayoutGrid size={15}/>Hafta</button><button aria-pressed={view==="agenda"} onClick={()=>setView("agenda")}><List size={16}/>Liste</button></div></div>
+      <div className="planner-filter-row"><label className="planner-search"><Search size={16}/><input aria-label="Takvimde ara" placeholder="İçerik veya sponsor ara…" value={query} onChange={e=>setQuery(e.target.value)}/></label><div className="planner-filter-options"><select aria-label="Yayın durumu" value={status} onChange={e=>setStatus(e.target.value)}><option value="all">Tüm durumlar</option><option value="planned">Planlı</option><option value="published">Yayında</option></select><label className="template-toggle"><input type="checkbox" checked={showTemplates} onChange={e=>setShowTemplates(e.target.checked)}/>Boş yuvalar</label></div></div>
+      <div className={`planner-days ${view}`}>
+        {days.map((day,index)=>{const rows=entries(day);const isToday=day===todayIstanbul();return <section className={`planner-day ${isToday?"is-today":""}`} key={day} aria-label={trDate(day)}><header className="planner-day-head"><span>{DAYS[index]}</span><div><strong>{Number(day.slice(-2))}</strong>{isToday?<span className="today-label">Bugün</span>:<small>{rows.filter(r=>r.item).length} içerik</small>}</div></header><div className="planner-day-content">{rows.length?rows.map(({slot,item})=>{const channel=item?.platform||slot!.platform;return <button key={item?.id||slot!.id} className={`publication-card ${channel.toLowerCase()} ${item?.status||"template"}`} onClick={()=>onAdd(slot,item)}><span className="publication-card-top"><span className="channel-icon"><PlatformIcon platform={channel}/></span><span>{channel}</span><span className="card-time">{calendarTime({item,slot})||"—"}</span></span><span className="publication-format">{FORMAT_LABELS[item?.format||slot!.format]||item?.format||slot?.format}</span><strong>{item?.title||slot?.label}</strong>{item?.sponsor_name&&<span className="card-sponsor"><CircleDollarSign size={12}/>{item.sponsor_name}</span>}<span className={`card-status ${item?.status||"template"}`}>{item?(item.status==="published"?"Yayında":"Planlı"):<><Plus size={12}/>İçerik planla</>}</span>{item?.status==="published"&&<span className="actual-time">Paylaşıldı: {item.published_date?shortDate(item.published_date):"Tarih belirtilmedi"}{item.published_time?` · ${item.published_time}`:" · Saat belirtilmedi"}</span>}</button>;}):<div className="day-empty">{query||platform!=="all"||status!=="all"?"Eşleşen içerik yok":"Planlanmış içerik yok"}</div>}</div></section>;})}
+      </div>
+      <footer className="planner-footer"><span><span className="legend-dot"/>Planlı <span className="legend-dot live"/>Yayında <span className="legend-dot template"/>Boş yuva</span><span>Türkiye saati · UTC+3</span></footer>
+    </section>
   </div>;
 }
 

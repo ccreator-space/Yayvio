@@ -5,7 +5,9 @@
   <p>Self-hosted · React · Poyraz UI · Hono · SQLite</p>
 </div>
 
-![Yayvio marka kimliği](assets/brand/v1/preview.png)
+![Yayvio içerik takvimi](docs/yayvio-calendar.jpg)
+
+*Yerel demo çalışma alanından görünüm.*
 
 ## İçerik üretirken asıl sorun içerik üretmek değil
 
@@ -22,7 +24,7 @@ Yayvio bu süreci içerik planından tahsilata kadar tek yerde yönetir.
 
 | Alan | Yayvio ile yapabileceklerin |
 | --- | --- |
-| İçerik takvimi | Her platform için haftalık yayın düzenini oluştur, boş yuvaları ve gerçek içerikleri birlikte gör |
+| İçerik takvimi | Gün bazlı hafta ve liste görünümünde planla; platform, yayın durumu ve metinle filtrele; boş yuvaları isteğe göre göster |
 | Sponsor yönetimi | Marka profili, web sitesi, logo, notlar ve ilgili yayınları tek sayfada tut |
 | Güvenli kaldırma | Sponsor veya içeriği görünümden kaldırırken geçmiş içerik ve finans kayıtlarını koru |
 | Anlaşmalar | İçerik başına ücreti TL veya USD olarak kaydet |

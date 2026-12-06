@@ -451,6 +451,8 @@ export function createApp(db: Db) {
   app.use("/sponsors/*", serveStatic({ root: webRoot }));
   app.use("/logo.png", serveStatic({ root: webRoot }));
   app.use("/favicon.ico", serveStatic({ root: webRoot }));
+  app.use("/favicon.svg", serveStatic({ root: webRoot }));
+  app.use("/apple-touch-icon.png", serveStatic({ root: webRoot }));
   app.get("/*", (c) => {
     try { return c.html(readFileSync(join(webRoot, "index.html"), "utf8")); }
     catch { return c.text("Run pnpm build or open the Vite dev server.", 404); }

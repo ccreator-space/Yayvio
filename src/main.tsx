@@ -1,3 +1,4 @@
+import { Auth, LoadingScreen } from "./Auth";
 import { ProfileSelect, ProfileManager, type ContentProfile } from "./Profiles";
 import { AccountsPage, Field, type Account } from "./Accounts";
 import { ScheduleEditor, PlatformIcon } from "./ScheduleEditor";
@@ -143,9 +144,9 @@ function App() {
     finally { setBusy(false); }
   };
 
-  if (user === undefined) return <div className="loading-screen">Yayvio yükleniyor…</div>;
-  if (!user) return needsSetup ? <Setup onSetup={setUser} /> : <Login onLogin={setUser} />;
-  if (!onboarding) return <div className="loading-screen">Çalışma alanı hazırlanıyor…</div>;
+  if (user === undefined) return <LoadingScreen label="Yayvio yükleniyor…"/>;
+  if (!user) return <Auth setup={needsSetup} onAuthenticated={setUser}/>;
+  if (!onboarding) return <LoadingScreen label="Çalışma alanı hazırlanıyor…" error={error} retry={()=>{setError("");api<OnboardingStatus>("/onboarding").then(setOnboarding).catch(e=>setError(e.message));}}/>;
   if (!onboarding.completed) return <Onboarding initialName={onboarding.workspaceName} onComplete={setOnboarding} />;
   const currentSponsor = sponsors.find((s) => s.id === selectedSponsorId) || null;
   const accountName = user.email.split("@")[0] || "Yönetici";
@@ -185,17 +186,6 @@ function App() {
       {modal === "transaction" && <TransactionForm sponsors={sponsors} item={editingTransaction} defaultSponsor={page === "sponsors" ? selectedSponsorId : null} defaultPublication={presetTransactionPublication} rate={rate} busy={busy} onDelete={editingTransaction ? () => void deleteTransaction(editingTransaction) : undefined} onSubmit={async (data) => { setBusy(true); setError(""); try { if (editingTransaction) await patch(`/transactions/${editingTransaction.id}`, data); else await post("/transactions", data); await afterSave(); } catch (e) { setError((e as Error).message); } finally { setBusy(false); } }} />}
     </EditorSheet>}
   </div>;
-}
-
-function Setup({ onSetup }: { onSetup: (user: { email: string }) => void }) {
-  const [email, setEmail] = useState(""); const [password, setPassword] = useState(""); const [confirm, setConfirm] = useState("");
-  const [error, setError] = useState(""); const [busy, setBusy] = useState(false);
-  return <div className="login-page"><div className="login-card"><img className="brand-logo login-icon" src="/logo.png" alt="" /><h1>Çalışma alanını aç.</h1><p>Yönetici hesabını oluştur ve sponsorluk takvimini kullanmaya başla.</p><form onSubmit={async (e) => { e.preventDefault(); if (password !== confirm) { setError("Parolalar eşleşmiyor."); return; } setBusy(true); setError(""); try { const r = await post<{ user: { email: string } }>("/setup", { email, password }); onSetup(r.user); } catch (err) { setError((err as Error).message); } finally { setBusy(false); } }}><label>E-posta</label><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" /><label>Parola (en az 12 karakter)</label><Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={12} autoComplete="new-password" /><label>Parolayı tekrar gir</label><Input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required minLength={12} autoComplete="new-password" />{error && <div className="form-error">{error}</div>}<Button type="submit" disabled={busy} className="full-button">{busy ? "Hesap oluşturuluyor…" : "Yönetici hesabı oluştur"}</Button></form><small>Bu ekran yalnızca ilk yerel açılışta görünür.</small></div></div>;
-}
-
-function Login({ onLogin }: { onLogin: (user: { email: string }) => void }) {
-  const [email, setEmail] = useState(""); const [password, setPassword] = useState(""); const [error, setError] = useState(""); const [busy, setBusy] = useState(false);
-  return <div className="login-page"><div className="login-card"><img className="brand-logo login-icon" src="/logo.png" alt="" /><h1>Tekrar hoş geldin.</h1><p>İçeriklerini ve sponsorluklarını tek yerden yönet.</p><form onSubmit={async (e) => { e.preventDefault(); setBusy(true); setError(""); try { const r = await post<{ user: { email: string } }>("/login", { email, password }); onLogin(r.user); } catch (err) { setError((err as Error).message); } finally { setBusy(false); } }}><label>E-posta</label><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" /><label>Parola</label><Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />{error && <div className="form-error">{error}</div>}<Button type="submit" disabled={busy} className="full-button">{busy ? "Giriş yapılıyor…" : "Giriş yap"}</Button></form><small>Yeni hesaplar uygulama yöneticisi tarafından oluşturulur.</small></div></div>;
 }
 
 function CurrencySwitch({ value, onChange }: { value: Currency; onChange: (value: Currency) => void }) {

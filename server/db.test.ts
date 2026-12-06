@@ -104,6 +104,7 @@ test("fresh databases start empty and require onboarding", () => {
   const db = openDb(":memory:");
   assert.equal((db.prepare("SELECT COUNT(*) AS n FROM sponsors").get() as { n: number }).n, 0);
   assert.equal((db.prepare("SELECT COUNT(*) AS n FROM schedule_slots").get() as { n: number }).n, 0);
+  assert.equal((db.prepare("SELECT workspace_name FROM workspace_settings WHERE id = 1").get() as { workspace_name: string }).workspace_name, "Yayvio");
   assert.equal((db.prepare("SELECT onboarding_completed FROM workspace_settings WHERE id = 1").get() as { onboarding_completed: number }).onboarding_completed, 0);
   db.close();
 });
@@ -133,4 +134,17 @@ test("schema 4 adds payment allocation fields and preserves finance rows", (t) =
   assert.equal(upgraded.pragma("user_version", { simple: true }), 8);
   assert.equal(upgraded.pragma("integrity_check", { simple: true }), "ok");
   upgraded.close();
+});
+
+// Brand defaults apply only to new workspaces; reopening must preserve a chosen name.
+test("reopening a workspace preserves its existing name", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "yayvio-name-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, "test.db");
+  const db = openDb(path);
+  db.prepare("UPDATE workspace_settings SET workspace_name = ? WHERE id = 1").run("My Studio");
+  db.close();
+  const reopened = openDb(path);
+  assert.equal((reopened.prepare("SELECT workspace_name FROM workspace_settings WHERE id = 1").get() as { workspace_name: string }).workspace_name, "My Studio");
+  reopened.close();
 });

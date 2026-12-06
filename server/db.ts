@@ -73,7 +73,7 @@ function migrate(db: Database.Database) {
       detail TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
     CREATE TABLE IF NOT EXISTS workspace_settings (
-      id INTEGER PRIMARY KEY CHECK(id = 1), workspace_name TEXT NOT NULL DEFAULT 'Spawn',
+      id INTEGER PRIMARY KEY CHECK(id = 1), workspace_name TEXT NOT NULL DEFAULT 'Yayvio',
       onboarding_completed INTEGER NOT NULL DEFAULT 0 CHECK(onboarding_completed IN (0, 1)),
       updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
@@ -104,7 +104,7 @@ function migrate(db: Database.Database) {
       CREATE INDEX idx_transactions_sponsor ON transactions(sponsor_id, occurred_on);
     `);
   }
-  db.prepare("INSERT OR IGNORE INTO workspace_settings (id) VALUES (1)").run();
+  db.prepare("INSERT OR IGNORE INTO workspace_settings (id, workspace_name) VALUES (1, 'Yayvio')").run();
   if (version > 0 && version < 3) {
     const insertSlot = db.prepare("INSERT OR IGNORE INTO schedule_slots (id, weekday, platform, format, label, sort_order) VALUES (?, ?, ?, ?, ?, ?)");
     WEEKLY_SLOTS.forEach((slot, index) => insertSlot.run(slot.id, slot.weekday, slot.platform, slot.format, slot.label, index));

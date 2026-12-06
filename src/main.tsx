@@ -4,12 +4,15 @@ import { ScheduleEditor, PlatformIcon } from "./ScheduleEditor";
 import { useCallback, useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { Button, Card, CardContent, CardHeader, CardTitle, Input, Textarea } from "poyraz-ui/atoms";
-import { CalendarDays, ChartNoAxesCombined, ChevronLeft, ChevronRight, CircleDollarSign, Clapperboard, LayoutGrid, List, SlidersHorizontal, ArrowUpRight, LogOut, Plus, Search, Trash2, Users, X as CloseIcon } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, CircleDollarSign, Clapperboard, LayoutGrid, List, SlidersHorizontal, LogOut, Plus, Search, Trash2, X as CloseIcon } from "lucide-react";
 import "poyraz-ui/preset.css";
 import "./style.css";
 import "./yayvio.css";
 import { calendarEntries, calendarTime } from "./calendar-view";
-import wordmark from "../assets/brand/v1/logo/wordmark-black.svg";
+import sidebarLogo from "../assets/brand/v1/logo/horizontal-color.svg";
+import compactLogo from "../assets/brand/v1/logo/mark-color.svg";
+import { NavIcon } from "./NavIcon";
+import { DashboardCharts, type CashflowMonth } from "./DashboardCharts";
 import { Onboarding, type OnboardingStatus } from "./Onboarding";
 
 type Currency = "TRY" | "USD";
@@ -21,7 +24,7 @@ type Publication = { id: string; profile_id: string; sponsor_id: string | null; 
 type Transaction = { id: string; movement_id?: string | null; sponsor_id: string | null; sponsor_name?: string | null; publication_id: string | null; publication_title?: string | null; kind: "income" | "expense" | "credit"; amount_minor: number; currency: Currency; applied_minor: number | null; applied_currency: Currency | null; occurred_on: string; note: string };
 type Slot = { id: string; weekday: number; platform: string; format: string; label: string; date: string; time?: string | null };
 type Schedule = { enabled: boolean; monday: string; profile_id: string; slots: Slot[]; publications: Publication[] };
-type Dashboard = { sponsorCount: number; publicationCount: number; publishedCount: number; plannedCount: number; money: Money };
+type Dashboard = { sponsorCount: number; publicationCount: number; publishedCount: number; plannedCount: number; money: Money; cashflow: CashflowMonth[] };
 type Rate = { date: string; usdTry: number; source: string } | null;
 type Page = "dashboard" | "calendar" | "sponsors" | "finance" | "accounts";
 
@@ -148,18 +151,18 @@ function App() {
   const accountInitials = accountName.replace(/[^a-z0-9]/gi, "").slice(0, 2).toUpperCase() || "SP";
   const headline = page === "dashboard" ? "Genel bakış" : page === "calendar" ? "İçerik takvimi" : page === "accounts" ? "Hesaplar" : page === "finance" ? "Finans" : currentSponsor ? currentSponsor.name : "Sponsorlar";
   const menu = [
-    { key: "dashboard" as Page, label: "Genel bakış", icon: ChartNoAxesCombined },
-    { key: "calendar" as Page, label: "İçerik takvimi", icon: CalendarDays },
-    { key: "sponsors" as Page, label: "Sponsorlar", icon: Users },
-    { key: "finance" as Page, label: "Finans", icon: CircleDollarSign },
-    { key: "accounts" as Page, label: "Hesaplar", icon: CircleDollarSign },
+    { key: "dashboard" as Page, label: "Genel bakış" },
+    { key: "calendar" as Page, label: "İçerik takvimi" },
+    { key: "sponsors" as Page, label: "Sponsorlar" },
+    { key: "finance" as Page, label: "Finans" },
+    { key: "accounts" as Page, label: "Hesaplar" },
   ];
 
   return <div className="app-shell">
     <aside className="sidebar">
-      <div className="brand-mark"><img className="brand-logo" src="/logo.png" alt="" /><span><img className="brand-wordmark" src={wordmark} alt="Yayvio" /><small>{onboarding.workspaceName}</small></span></div>
+      <div className="brand-mark"><img className="sidebar-logo-full" src={sidebarLogo} alt="Yayvio" /><img className="sidebar-logo-compact" src={compactLogo} alt="Yayvio" /></div>
       
-      <nav aria-label="Ana menü">{menu.map(({ key, label, icon: Icon }) => <button key={key} aria-label={label} aria-current={page === key ? "page" : undefined} className={`nav-item ${page === key ? "active" : ""}`} onClick={() => { setPage(key); setAccountMovementId(null); setSelectedSponsorId(null); if (key === "dashboard") setWeek(todayIstanbul()); }}><Icon size={18} /> {label}</button>)}</nav>
+      <nav aria-label="Ana menü">{menu.map(({ key, label }) => <button key={key} aria-label={label} aria-current={page === key ? "page" : undefined} className={`nav-item ${page === key ? "active" : ""}`} onClick={() => { setPage(key); setAccountMovementId(null); setSelectedSponsorId(null); if (key === "dashboard") setWeek(todayIstanbul()); }}><NavIcon name={key} /> {label}</button>)}</nav>
       <div className="sidebar-spacer" />
       <div className="sidebar-foot"><div className="avatar">{accountInitials}</div><div className="user-meta"><strong>{accountName}</strong><small>{user.email}</small></div><button className="icon-button" title="Çıkış yap" onClick={async () => { await post("/logout", {}); setUser(null); }}><LogOut size={18} /></button></div>
     </aside>
@@ -211,9 +214,9 @@ function AmountCards({ data, rate, displayCurrency }: { data: Money; rate: Rate;
 
 function DashboardPage({ profileName, data, schedule, sponsors, rate, displayCurrency, onCalendar, onSponsor, onAdd }: { profileName:string; data: Dashboard | null; schedule: Schedule | null; sponsors: Sponsor[]; rate: Rate; displayCurrency: Currency; onCalendar: () => void; onSponsor: (id: string) => void; onAdd: () => void }) {
   const upcoming = schedule?.publications.filter((p) => p.status === "planned").sort((a,b) => `${a.planned_date} ${a.planned_time || "99:99"}`.localeCompare(`${b.planned_date} ${b.planned_time || "99:99"}`)).slice(0, 5) || [];
-  const platformCount = new Set(schedule?.slots.map((slot) => slot.platform) || []).size;
-  return <div className="page-stack"><div className="welcome-panel"><div className="welcome-copy"><h2>Fikirlerin için yer aç.</h2><p>{profileName} için yayın planın ve iş birliklerin burada. Sıradaki içeriğine birlikte bakalım.</p><Button onClick={onCalendar} variant="outline">Takvimini aç <ArrowUpRight size={18} /></Button></div><img className="welcome-mascot" src="/logo.png" alt="" /><div className="welcome-numbers"><div><strong>{schedule?.slots.length || 0}</strong><span>haftalık yayın yuvası</span></div><div><strong>{platformCount}</strong><span>aktif platform</span></div><div><strong>{sponsors.length}</strong><span>sponsor</span></div></div></div>
-    <div className="section-heading"><div><h2>Finansal özet</h2></div></div><AmountCards data={data?.money || emptyMoney} rate={rate} displayCurrency={displayCurrency} />
+  return <div className="page-stack dashboard-page">
+    <AmountCards data={data?.money || emptyMoney} rate={rate} displayCurrency={displayCurrency} />
+    <DashboardCharts cashflow={data?.cashflow || []} schedule={schedule} currency={displayCurrency} rate={rate} profileName={profileName}/>
     <div className="two-columns"><Card className="content-card"><CardHeader><div className="card-header-row"><div><CardTitle>{profileName} · Bu haftanın planı</CardTitle></div><Button size="sm" variant="outline" onClick={onCalendar}>Tümünü gör</Button></div></CardHeader><CardContent>{upcoming.length ? upcoming.map((item) => <div className="list-row" key={item.id}><span className={`platform-dot ${item.platform.toLowerCase()}`} /><div className="row-main"><strong>{item.title}</strong><small>{item.platform} · {item.sponsor_name || "Organik içerik"}</small></div><span className="row-date">{shortDate(item.planned_date)}{item.planned_time && ` · ${item.planned_time}`}</span></div>) : <Empty text="Henüz gerçek tarihli içerik eklenmedi." action="İçerik ekle" onAction={onAdd} />}</CardContent></Card>
       <Card className="content-card"><CardHeader><CardTitle>Sponsorların</CardTitle></CardHeader><CardContent>{sponsors.slice(0, 5).map((s) => <button className="sponsor-row" onClick={() => onSponsor(s.id)} key={s.id}><SponsorLogo sponsor={s} /><span><strong>{s.name}</strong><small>{s.published || 0} yayımlandı · {s.planned || 0} bekliyor</small></span><ChevronRight size={16} /></button>)}</CardContent></Card></div>
   </div>;

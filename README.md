@@ -5,11 +5,11 @@
   <p>Self-hosted · React · Poyraz UI · Hono · SQLite</p>
 </div>
 
-![Yayvio içerik takvimi](docs/yayvio-calendar.jpg)
+![Yayvio genel bakış](docs/yayvio-dashboard.jpg)
 
 *Yerel demo çalışma alanından görünüm.*
 
-## İçerik üretirken asıl sorun içerik üretmek değil
+## İçerikten tahsilata tek çalışma alanı
 
 YouTube, Instagram, TikTok, LinkedIn ve X için düzenli paylaşım yaparken planlar takvimde, sponsor konuşmaları mesajlarda, ödeme durumu ise banka hareketlerinde kalıyor. Bir süre sonra basit soruların cevabı zorlaşıyor:
 
@@ -24,6 +24,7 @@ Yayvio bu süreci içerik planından tahsilata kadar tek yerde yönetir.
 
 | Alan | Yayvio ile yapabileceklerin |
 | --- | --- |
+| Genel bakış | Aylık brüt tahsilat ve gider, haftalık yayın sayıları ve kanal dağılımını grafiklerle izle |
 | İçerik takvimi | Gün bazlı hafta ve liste görünümünde planla; platform, yayın durumu ve metinle filtrele; boş yuvaları isteğe göre göster |
 | Sponsor yönetimi | Marka profili, web sitesi, logo, notlar ve ilgili yayınları tek sayfada tut |
 | Güvenli kaldırma | Sponsor veya içeriği görünümden kaldırırken geçmiş içerik ve finans kayıtlarını koru |
@@ -94,7 +95,7 @@ Sponsor sayfasındaki **Tahsil edilen** brüt ödemeleri gösterir. **Hesaplar**
 
 ## Takvimini güncelle
 
-**İçerik takvimi → Takvimi düzenle** ekranında yayın günü, platform, format, yuva adı ve sıralamayı değiştir. Yeni düzenin başlayacağı haftayı seç. Kayıtlı içerikler kendi tarihlerinde kalır; geçmiş haftalar önceki düzeni göstermeye devam eder.
+**İçerik takvimi → Haftalık düzen** ekranında yayın günü, platform, format, yuva adı ve sıralamayı değiştir. Yeni düzenin başlayacağı haftayı seç. Kayıtlı içerikler kendi tarihlerinde kalır; geçmiş haftalar önceki düzeni göstermeye devam eder.
 
 ## Docker Compose ile self-host
 
@@ -165,10 +166,6 @@ pnpm build
 
 Testler ilk kurulum, onboarding, haftalık takvim, finans hesapları, şema geçişleri ve veritabanı yeniden açıldığında kayıtların korunmasını kapsar.
 
-## Lisans
-
-Bu proje henüz bir açık kaynak lisansı yayımlamıyor. Kullanım koşulları için depo sahibiyle iletişime geçebilirsin.
-
 ### Mevcut kurulumdan yükseltme
 
 Güncellemeden önce `node dist/server/backup.js` ile yedek al. Uygulama açılışında SQLite şeması mevcut tabloları koruyarak yükseltilir. Hesaplar otomatik bakiye ile doldurulmaz; eski tahsilatlar, hesapla eşleştirilene kadar sponsor raporlarında kalır.
@@ -184,28 +181,16 @@ Aynı içeriği aynı anda paylaşan Türkçe ve İngilizce hesaplar tek profild
 
 Sponsorlar, tahsilatlar ve hesap bakiyeleri çalışma alanında ortaktır. Sponsorlu bir içeriği istediğin profile bağlayabilir, ücretini bir kez takip edebilirsin. Profil seçimi sosyal medyada otomatik paylaşım yapmaz; yayın planını düzenler.
 
-Mevcut kurulumlar güncellendiğinde içerikler ve geçmiş takvim düzenleri **Ana profil** altında korunur. Yeni profiller boş takvimle başlar; **Takvimi düzenle** ile kendi yayın günlerini belirleyebilirsin. Profil görselleri SQLite veritabanında saklanır ve veritabanı yedeğine dahildir.
+Mevcut kurulumlar güncellendiğinde içerikler ve geçmiş takvim düzenleri **Ana profil** altında korunur. Yeni profiller boş takvimle başlar; **Haftalık düzen** ile kendi yayın günlerini belirleyebilirsin. Profil görselleri SQLite veritabanında saklanır ve veritabanı yedeğine dahildir.
 
 ### Yayın saatleri ve pasif planlar
 
-Her profilin **Takvimi düzenle** ekranında gün, platform ve yayın saati belirlenebilir. Aynı güne sabah ve akşam için ayrı yayın yuvaları eklenebilir. Saatler Türkiye saatidir (`Europe/Istanbul`, UTC+3).
+Her profilin **Haftalık düzen** ekranında gün, platform ve yayın saati belirlenebilir. Aynı güne sabah ve akşam için ayrı yayın yuvaları eklenebilir. Saatler Türkiye saatidir (`Europe/Istanbul`, UTC+3).
 
 Bir yuvadan içerik oluşturulduğunda planlanan saat forma gelir. Yayınlanan içerikte gerçek tarih ve saat ayrıca kaydedilir; haftalık planın değişmesi kayıtlı içeriğin saatini değiştirmez. Saat bilinmiyorsa alan boş bırakılabilir.
 
 Henüz başlamayan projeler için **Haftalık plan aktif** seçeneği kapatılabilir. Günler ve saatler saklanır, boş yuvalar gizlenir; kayıtlı içerikler görünmeye devam eder. Plan aynı ekrandan yeniden etkinleştirilebilir.
 
-## Marka ve tasarım çalışması
-
-Yayvio, Spawn’ın devamıdır. Mevcut React, Hono ve SQLite uygulaması üzerinde geliştirilir; içerik, sponsor ve finans kayıtları aynı veri yapısıyla çalışır.
-
-- [Marka kiti](assets/brand/v1/README.md) · [İndirilebilir paket](exports/yayvio-brand-v1.zip)
-- [Ürün kararları ve tasarım vault’u](Product%20Vault/Harita.md)
-- `pnpm brand:preview`: marka galerisini `http://localhost:3020/brand-review/` adresinde açar.
-- `pnpm vault:check` ve `pnpm brand:check`: not bağlantılarını ve görsel dosyalarını doğrular.
-- `pnpm brand:build`: kaynaklardan görselleri üretir ve uygulamadaki ikonları günceller.
-
-Öncelik takvim, onboarding ve uygulama arayüzünün yenilenmesidir. AI, e-posta entegrasyonları ve diğer yeni özellikler sonraki aşamalar için değerlendirilir.
-
 ## Lisans
 
-Uygulama kodu [MIT lisansı](LICENSE) ile sunulur. Fontların kendi lisansları ilgili dosyalarla birlikte bulunur. Yayvio adı ve logo kimliği için [marka kullanım notuna](BRAND.md) bakabilirsiniz.
+[MIT](LICENSE)

@@ -10,6 +10,7 @@ import { serveStatic } from "@hono/node-server/serve-static";
 import type { Db } from "./db.js";
 import { checkPassword, createSession, hashPassword, sessionUser, tokenHash } from "./auth.js";
 import { publicationPayment, summarizeMoney } from "./finance.js";
+import { monthlyCashflow } from "./dashboard.js";
 import { latestRate } from "./rates.js";
 import { mondayOf, slotsForWeek, validDate, validTime, type Slot } from "./schedule.js";
 
@@ -442,7 +443,8 @@ export function createApp(db: Db) {
     const transactions = db.prepare("SELECT publication_id, kind, amount_minor, currency, applied_minor, applied_currency FROM transactions").all() as Transaction[];
     const sponsorCount = (db.prepare("SELECT COUNT(*) AS n FROM sponsors WHERE deleted_at IS NULL").get() as { n: number }).n;
     return c.json({ sponsorCount, publicationCount: publications.length, publishedCount: publications.filter((p) => p.status === "published").length,
-      plannedCount: publications.filter((p) => p.status === "planned").length, money: summarizeMoney(publications, transactions) });
+      plannedCount: publications.filter((p) => p.status === "planned").length, money: summarizeMoney(publications, transactions),
+      cashflow: monthlyCashflow(db, new Intl.DateTimeFormat("en-CA", {timeZone:"Europe/Istanbul", year:"numeric", month:"2-digit", day:"2-digit"}).format(new Date())) });
   });
   app.get("/api/rate", async (c) => c.json({ rate: await latestRate() }));
 

@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+if git diff --cached --name-only --diff-filter=ACMR | grep -Eq '^(Product Vault/|brand-review/|scripts/|assets/brand/|package)'; then
+  pnpm vault:check
+  pnpm brand:check
+fi
+git diff --cached --check

@@ -116,7 +116,7 @@ export function Onboarding({ initialName, onComplete }: { initialName: string; o
   };
 
   return <div className="onboarding-page"><div className="onboarding-shell">
-    <div className="onboarding-brand"><img src="/logo.png" alt="" /><div><strong>Spawn</strong><span>İçerik ve sponsorluk alanını kur</span></div></div>
+    <div className="onboarding-brand"><img src="/logo.png" alt="" /><div><strong>Yayvio</strong><span>İçerik ve sponsorluk alanını kur</span></div></div>
     <div className="onboarding-progress">{steps.map((label, index) => <div key={label} className={index <= step ? "active" : ""}><span>{index < step ? <Check size={14} /> : index + 1}</span><small>{label}</small></div>)}</div>
     <Card className="onboarding-card"><CardContent>
       {step === 0 && <div className="onboarding-step"><div className="step-title"><CalendarPlus size={24} /><div><h1>Haftalık içerik düzenini kur</h1><p>Hangi gün, hangi platformda, hangi formatı paylaştığını yerleştir.</p></div></div>

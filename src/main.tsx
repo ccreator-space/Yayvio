@@ -136,7 +136,7 @@ function App() {
     finally { setBusy(false); }
   };
 
-  if (user === undefined) return <div className="loading-screen">Spawn yükleniyor…</div>;
+  if (user === undefined) return <div className="loading-screen">Yayvio yükleniyor…</div>;
   if (!user) return needsSetup ? <Setup onSetup={setUser} /> : <Login onLogin={setUser} />;
   if (!onboarding) return <div className="loading-screen">Çalışma alanı hazırlanıyor…</div>;
   if (!onboarding.completed) return <Onboarding initialName={onboarding.workspaceName} onComplete={setOnboarding} />;
@@ -154,7 +154,7 @@ function App() {
 
   return <div className="app-shell">
     <aside className="sidebar">
-      <div className="brand-mark"><img className="brand-logo" src="/logo.png" alt="" /><span><strong>Spawn</strong><small>{onboarding.workspaceName}</small></span></div>
+      <div className="brand-mark"><img className="brand-logo" src="/logo.png" alt="" /><span><strong>Yayvio</strong><small>{onboarding.workspaceName}</small></span></div>
       
       <nav>{menu.map(({ key, label, icon: Icon }) => <button key={key} className={`nav-item ${page === key ? "active" : ""}`} onClick={() => { setPage(key); setAccountMovementId(null); setSelectedSponsorId(null); if (key === "dashboard") setWeek(todayIstanbul()); }}><Icon size={18} /> {label}</button>)}</nav>
       <div className="sidebar-spacer" />

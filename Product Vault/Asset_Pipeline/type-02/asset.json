@@ -1,0 +1,11 @@
+{
+  "status": "superseded",
+  "provider": "Higgsfield CLI",
+  "model": "gpt_image_2",
+  "job_id": "9f350877-7f9a-477f-8ec1-5831e7f438e0",
+  "prompt": "prompt.txt",
+  "qa": "QA.md",
+  "output": "comparison.png",
+  "created_on": "2026-12-06",
+  "superseded_by": "user-provided Boardly typography reference"
+}

@@ -6,3 +6,10 @@ data
 .env
 .git
 .DS_Store
+
+.local-backups
+Product Vault
+assets
+brand-review
+exports
+linkedin-*.png

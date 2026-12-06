@@ -1,0 +1,563 @@
+{
+  "name": "Yayvio",
+  "version": 1,
+  "revision": 2,
+  "date": "2026-12-06",
+  "generatedBy": "scripts/build-brand.mjs",
+  "files": [
+    {
+      "file": "logo/mark-color.svg",
+      "format": "svg",
+      "width": 256,
+      "height": 256,
+      "background": "transparent",
+      "bytes": 2383,
+      "sha256": "70e12816ba0d2576178153cbeed8b9b39c488bda7f4a2e81c9d766fcb22d8a09"
+    },
+    {
+      "file": "logo/mark-color.png",
+      "format": "png",
+      "width": 1024,
+      "height": 1024,
+      "background": "transparent",
+      "bytes": 318288,
+      "sha256": "4cbd9f81af2a3f0717ef857df182242d9be5e618e7b06a3dbca26310cd642cec"
+    },
+    {
+      "file": "logo/horizontal-color.svg",
+      "format": "svg",
+      "width": 860,
+      "height": 256,
+      "background": "transparent",
+      "bytes": 4658,
+      "sha256": "f7f224372c5922b4fab53596aea3999dbbb7fb1860b70092a4867f246c0dff19"
+    },
+    {
+      "file": "logo/horizontal-color.png",
+      "format": "png",
+      "width": 1720,
+      "height": 512,
+      "background": "transparent",
+      "bytes": 146396,
+      "sha256": "f06221faf84d9ea99bbe475a5cdc35bb9cb0e5c88d63c9f35245d9a429ee6201"
+    },
+    {
+      "file": "logo/stacked-color.svg",
+      "format": "svg",
+      "width": 512,
+      "height": 512,
+      "background": "transparent",
+      "bytes": 4654,
+      "sha256": "0fa321e991b13882ff08412510d8664cb67be8cb57dfaf19f60b79a07b07be5e"
+    },
+    {
+      "file": "logo/stacked-color.png",
+      "format": "png",
+      "width": 1024,
+      "height": 1024,
+      "background": "transparent",
+      "bytes": 211297,
+      "sha256": "5ab938efce02afd40c81163c764e9b60fa7098700f25eb0c74e90eb66a23c668"
+    },
+    {
+      "file": "logo/wordmark-color.svg",
+      "format": "svg",
+      "width": 680,
+      "height": 269,
+      "background": "transparent",
+      "bytes": 2365,
+      "sha256": "f3e20267595ca9abae6b37dfa42f177507acc0a250763006013afda0f1b5a40f"
+    },
+    {
+      "file": "logo/wordmark-color.png",
+      "format": "png",
+      "width": 1360,
+      "height": 538,
+      "background": "transparent",
+      "bytes": 27198,
+      "sha256": "dc29da524f9f6d5e773fef84bf846e208e5f14a674f85c9f2f8171b0cd4a52f4"
+    },
+    {
+      "file": "logo/mark-black.svg",
+      "format": "svg",
+      "width": 256,
+      "height": 256,
+      "background": "transparent",
+      "bytes": 573,
+      "sha256": "ff92034d75349b63997fb59ad8498dc81d38cb13ff11ff36f8341aa9dfca1271"
+    },
+    {
+      "file": "logo/mark-black.png",
+      "format": "png",
+      "width": 1024,
+      "height": 1024,
+      "background": "transparent",
+      "bytes": 17278,
+      "sha256": "524e1e9b9acd791633617d59202d3624e3df5d97496c1a5ccdff294043a998be"
+    },
+    {
+      "file": "logo/horizontal-black.svg",
+      "format": "svg",
+      "width": 860,
+      "height": 256,
+      "background": "transparent",
+      "bytes": 2848,
+      "sha256": "72419da83990e383ba23ec3e04bbcbcedaf839a68144f922a6cb375a73db0267"
+    },
+    {
+      "file": "logo/horizontal-black.png",
+      "format": "png",
+      "width": 1720,
+      "height": 512,
+      "background": "transparent",
+      "bytes": 28454,
+      "sha256": "5cf5379cbc1b640c554b10e5d4bc2b35ed012b6f91f021b9ea7664fda5224ecc"
+    },
+    {
+      "file": "logo/stacked-black.svg",
+      "format": "svg",
+      "width": 512,
+      "height": 512,
+      "background": "transparent",
+      "bytes": 2844,
+      "sha256": "c1729a522718fb334f01ebf740c3668311ff30ddace651fe41e08c09edc37bfb"
+    },
+    {
+      "file": "logo/stacked-black.png",
+      "format": "png",
+      "width": 1024,
+      "height": 1024,
+      "background": "transparent",
+      "bytes": 25369,
+      "sha256": "c65196d81169ced5aea45f0ca5b44aff852ea47768d3af3be06b0336e10dcabe"
+    },
+    {
+      "file": "logo/wordmark-black.svg",
+      "format": "svg",
+      "width": 680,
+      "height": 269,
+      "background": "transparent",
+      "bytes": 2365,
+      "sha256": "f36fc51936577fa65dcaaa1ed2dd10c1591b5621446beaebf47dd1b5a5c1dc3a"
+    },
+    {
+      "file": "logo/wordmark-black.png",
+      "format": "png",
+      "width": 1360,
+      "height": 538,
+      "background": "transparent",
+      "bytes": 25071,
+      "sha256": "e06e9aeb604849c0d325b972c3b003212fc846849ee7f8394d019a9c3ee2a72e"
+    },
+    {
+      "file": "logo/mark-white.svg",
+      "format": "svg",
+      "width": 256,
+      "height": 256,
+      "background": "transparent",
+      "bytes": 573,
+      "sha256": "58a85dfff1ddbb88663a376e21ad75ec1b9e2dd64e875ba3667bfb3a94109229"
+    },
+    {
+      "file": "logo/mark-white.png",
+      "format": "png",
+      "width": 1024,
+      "height": 1024,
+      "background": "transparent",
+      "bytes": 20828,
+      "sha256": "4043ee212fb0780b65b6706273265e2f09471dcaf8d60ea00555c9b2f21fa702"
+    },
+    {
+      "file": "logo/horizontal-white.svg",
+      "format": "svg",
+      "width": 860,
+      "height": 256,
+      "background": "transparent",
+      "bytes": 2848,
+      "sha256": "a0e95ed9d066b0396b6ca92929bbd58f52ea379c4621d30f350c3c99d0a7905d"
+    },
+    {
+      "file": "logo/horizontal-white.png",
+      "format": "png",
+      "width": 1720,
+      "height": 512,
+      "background": "transparent",
+      "bytes": 36202,
+      "sha256": "92c5f3872ebd1d161fd2a4020b66d076423f7e387fa3e5a46e9e973e933cf4da"
+    },
+    {
+      "file": "logo/stacked-white.svg",
+      "format": "svg",
+      "width": 512,
+      "height": 512,
+      "background": "transparent",
+      "bytes": 2844,
+      "sha256": "e0d3a73f697ba06016d6568331f65a28aa15fc3d390b0a7eb53fd2538c0e625a"
+    },
+    {
+      "file": "logo/stacked-white.png",
+      "format": "png",
+      "width": 1024,
+      "height": 1024,
+      "background": "transparent",
+      "bytes": 30289,
+      "sha256": "9df9007ad483a2d3429322c0df5813831e8e3bb31d38bdcd55c776c9e37b6609"
+    },
+    {
+      "file": "logo/wordmark-white.svg",
+      "format": "svg",
+      "width": 680,
+      "height": 269,
+      "background": "transparent",
+      "bytes": 2365,
+      "sha256": "20320c6b56b880135a0bcbc60a3c9d8465986497283f1bb904ef473612191f22"
+    },
+    {
+      "file": "logo/wordmark-white.png",
+      "format": "png",
+      "width": 1360,
+      "height": 538,
+      "background": "transparent",
+      "bytes": 31810,
+      "sha256": "a8138ad7136642c07be2afad7df08b6caebdae468b996ed63234ba0eb7265bc0"
+    },
+    {
+      "file": "logo/mark-blue.svg",
+      "format": "svg",
+      "width": 256,
+      "height": 256,
+      "background": "transparent",
+      "bytes": 572,
+      "sha256": "9e01fa2a655404e26e48d4dd3405f59ffbaf6f43b3f1938a88043e51e6dee47b"
+    },
+    {
+      "file": "logo/mark-blue.png",
+      "format": "png",
+      "width": 1024,
+      "height": 1024,
+      "background": "transparent",
+      "bytes": 20686,
+      "sha256": "fec845dec2a52764dd6e0465285a8b317cd9bd28faf626aa4bffed913983260b"
+    },
+    {
+      "file": "logo/horizontal-blue.svg",
+      "format": "svg",
+      "width": 860,
+      "height": 256,
+      "background": "transparent",
+      "bytes": 2847,
+      "sha256": "78347f0b230f1b82aa64304dfe73fe27c035d723397d25249c98ef67dcfa10a3"
+    },
+    {
+      "file": "logo/horizontal-blue.png",
+      "format": "png",
+      "width": 1720,
+      "height": 512,
+      "background": "transparent",
+      "bytes": 35258,
+      "sha256": "defbd4d81fc7eb8238ba5b873190ee8cbb199ea18308673cb578e17b50402490"
+    },
+    {
+      "file": "logo/stacked-blue.svg",
+      "format": "svg",
+      "width": 512,
+      "height": 512,
+      "background": "transparent",
+      "bytes": 2843,
+      "sha256": "8fb47ae342022ed0205020a284938cee226d47b4799cd372ba3c5a87aa7129e3"
+    },
+    {
+      "file": "logo/stacked-blue.png",
+      "format": "png",
+      "width": 1024,
+      "height": 1024,
+      "background": "transparent",
+      "bytes": 29251,
+      "sha256": "dc0c97cfa090d84e37a834687e7191d849c9f621a8ffec10075e7240a270da6e"
+    },
+    {
+      "file": "logo/wordmark-blue.svg",
+      "format": "svg",
+      "width": 680,
+      "height": 269,
+      "background": "transparent",
+      "bytes": 2364,
+      "sha256": "65d82a646ccf87f53903f737ca574c9f5788519a67a57098c48f81aeab8a7cdd"
+    },
+    {
+      "file": "logo/wordmark-blue.png",
+      "format": "png",
+      "width": 1360,
+      "height": 538,
+      "background": "transparent",
+      "bytes": 29135,
+      "sha256": "2ed3a80ec3091a8d6352db5c61bb038de7d2af36e615f99d5ddbdc7f908a091c"
+    },
+    {
+      "file": "logo/mark-micro-color.svg",
+      "format": "svg",
+      "width": 256,
+      "height": 256,
+      "background": "transparent",
+      "bytes": 1713,
+      "sha256": "c0cd06d9f154647659ac8fdc7116b31afab15a0abdaa703f2cf5276bbe3f5d08"
+    },
+    {
+      "file": "logo/mark-micro-color.png",
+      "format": "png",
+      "width": 256,
+      "height": 256,
+      "background": "transparent",
+      "bytes": 35920,
+      "sha256": "0ee2f4c4d261449f0fa5fc1616e1ee23b47045a5e83d0a4a6ff8dc9d2588ff07"
+    },
+    {
+      "file": "logo/mark-micro-blue.svg",
+      "format": "svg",
+      "width": 256,
+      "height": 256,
+      "background": "transparent",
+      "bytes": 584,
+      "sha256": "9d8687a9f4707080a210bb12d163021ec4c82cbdb5fdf9dd95d8d26dee21ac0d"
+    },
+    {
+      "file": "logo/mark-micro-blue.png",
+      "format": "png",
+      "width": 256,
+      "height": 256,
+      "background": "transparent",
+      "bytes": 4105,
+      "sha256": "b2d336f96cc39260327b29cd0e46d08181dafff392ab5d442be552b91758341e"
+    },
+    {
+      "file": "logo/mark-micro-white.svg",
+      "format": "svg",
+      "width": 256,
+      "height": 256,
+      "background": "transparent",
+      "bytes": 585,
+      "sha256": "9d964f4368d3745d03ed910ee48285de115dbccbd84ff8f3e37a1ab7deece900"
+    },
+    {
+      "file": "logo/mark-micro-white.png",
+      "format": "png",
+      "width": 256,
+      "height": 256,
+      "background": "transparent",
+      "bytes": 4328,
+      "sha256": "acc17c4c56901107491199aa7a0f004fd1c65bef4b51d625e1bb37de803d7244"
+    },
+    {
+      "file": "app/icon-flat.svg",
+      "format": "svg",
+      "width": 1024,
+      "height": 1024,
+      "background": "opaque",
+      "bytes": 672,
+      "sha256": "bdf2613dbf094d208a735fa6fa481d07b1dfedf23db638cf80a2b522937cbf21"
+    },
+    {
+      "file": "app/icon-flat-1024.png",
+      "format": "png",
+      "width": 1024,
+      "height": 1024,
+      "background": "opaque",
+      "bytes": 16981,
+      "sha256": "2a50b2a3c87f03d9856b3f7036c0c61417f501650a06091a95508ce1dc48c04f"
+    },
+    {
+      "file": "app/icon-store-1024.png",
+      "format": "png",
+      "width": 1024,
+      "height": 1024,
+      "background": "transparent",
+      "bytes": 1178111,
+      "sha256": "d1f2feee107fd927268ac61d254ae6baedd063b9ba4984b54d22c05ee9aa95ab"
+    },
+    {
+      "file": "app/icon-store-512.png",
+      "format": "png",
+      "width": 512,
+      "height": 512,
+      "background": "transparent",
+      "bytes": 313403,
+      "sha256": "1a3ad8cf9b399e191b08183d39dffcf469133a5f8b579f3634167a2af1330cbe"
+    },
+    {
+      "file": "app/icon-web-192.png",
+      "format": "png",
+      "width": 192,
+      "height": 192,
+      "background": "transparent",
+      "bytes": 49630,
+      "sha256": "54685825bed90b71e2c0ef66f135b1df5f939d8dac8f954dce0b2b2e5feca96f"
+    },
+    {
+      "file": "app/icon-web-512.png",
+      "format": "png",
+      "width": 512,
+      "height": 512,
+      "background": "transparent",
+      "bytes": 313403,
+      "sha256": "1a3ad8cf9b399e191b08183d39dffcf469133a5f8b579f3634167a2af1330cbe"
+    },
+    {
+      "file": "app/apple-touch-icon.png",
+      "format": "png",
+      "width": 180,
+      "height": 180,
+      "background": "transparent",
+      "bytes": 43766,
+      "sha256": "109e666ae3c02c8380ea4e682a540c2452b7ae7d97d85788c3d5f3f2b32c7271"
+    },
+    {
+      "file": "app/favicon.svg",
+      "format": "svg",
+      "width": 256,
+      "height": 256,
+      "background": "transparent",
+      "bytes": 1764,
+      "sha256": "75ef052c3b99f9e55dbde55ada19ece8044970814937973441651a83791d76cc"
+    },
+    {
+      "file": "app/favicon-16.png",
+      "format": "png",
+      "width": 16,
+      "height": 16,
+      "background": "transparent",
+      "bytes": 830,
+      "sha256": "364e5a9d1ad635db323cddb4bf4445a183ffff513f0f1572b11f2588184941a7"
+    },
+    {
+      "file": "app/favicon-32.png",
+      "format": "png",
+      "width": 32,
+      "height": 32,
+      "background": "transparent",
+      "bytes": 2134,
+      "sha256": "23e827bd0408647c8dbd4c44bdb1027920b5dd7f465b53762713f6792aef0bb1"
+    },
+    {
+      "file": "app/favicon-48.png",
+      "format": "png",
+      "width": 48,
+      "height": 48,
+      "background": "transparent",
+      "bytes": 3748,
+      "sha256": "b0e3b68167c970ffb62af2846e5e4f35371cde61f085476bb9e77dbe40074d5b"
+    },
+    {
+      "file": "app/favicon.ico",
+      "format": "ico",
+      "sizes": [
+        16,
+        32,
+        48
+      ],
+      "bytes": 6766,
+      "sha256": "0155ed920bba79bf5bcd072a91747e6adb4175b2175525eeda5236865957bbe4"
+    },
+    {
+      "file": "mascot/optic-neutral-2048.png",
+      "format": "png",
+      "width": 2048,
+      "height": 2048,
+      "background": "transparent",
+      "bytes": 6210717,
+      "sha256": "bf898697a5e3335a64525044fb4abe05cd2ea703033b0982f5e4a67b4e8a0297"
+    },
+    {
+      "file": "mascot/optic-neutral-1024.png",
+      "format": "png",
+      "width": 1024,
+      "height": 1024,
+      "background": "transparent",
+      "bytes": 1178111,
+      "sha256": "d1f2feee107fd927268ac61d254ae6baedd063b9ba4984b54d22c05ee9aa95ab"
+    },
+    {
+      "file": "mascot/optic-neutral-512.png",
+      "format": "png",
+      "width": 512,
+      "height": 512,
+      "background": "transparent",
+      "bytes": 313403,
+      "sha256": "1a3ad8cf9b399e191b08183d39dffcf469133a5f8b579f3634167a2af1330cbe"
+    },
+    {
+      "file": "mascot/optic-neutral.webp",
+      "format": "webp",
+      "width": 1024,
+      "height": 1024,
+      "background": "transparent",
+      "bytes": 126088,
+      "sha256": "bcf707b41de8b922a416063ed5936f03355b8e34834caed1cce78460c498e777"
+    },
+    {
+      "file": "social/white-stacked-on-blue.svg",
+      "format": "svg",
+      "width": 1080,
+      "height": 1080,
+      "background": "opaque",
+      "bytes": 2962,
+      "sha256": "c2a786802c7fe0766753499c262132205826df98e644c982bc053d6a4181d09c"
+    },
+    {
+      "file": "social/white-stacked-on-blue.png",
+      "format": "png",
+      "width": 1080,
+      "height": 1080,
+      "background": "opaque",
+      "bytes": 22745,
+      "sha256": "365a551264049474cd9210c9efd63abec9d7b2371bb312e6104adf00249b44d7"
+    },
+    {
+      "file": "social/cover-1200x630.png",
+      "format": "png",
+      "width": 1200,
+      "height": 630,
+      "background": "opaque",
+      "bytes": 321585,
+      "sha256": "12481754866ef1824ae1fffd2b5d8d06a5bedf328b17a0b458ef603a0e08bafc"
+    },
+    {
+      "file": "app/feature-graphic-1024x500.png",
+      "format": "png",
+      "width": 1024,
+      "height": 500,
+      "background": "opaque",
+      "bytes": 235868,
+      "sha256": "35d14b7c9dd5a02eb9fca2abbd68f48b86addf819b13f4b57449b192d49b0c22"
+    },
+    {
+      "file": "typography/InterTight.ttf",
+      "format": "ttf",
+      "bytes": 581588,
+      "sha256": "b81b73dcb64df3c230cabade7df6c5773bf863233f24c9ee51087519f1f88b6f"
+    },
+    {
+      "file": "typography/InterTight-OFL.txt",
+      "format": "txt",
+      "bytes": 4382,
+      "sha256": "73aeb48eba2c48bb73c2b5a1718df9e0968b7f1f1f7bfd8e02cbd748766dd921"
+    },
+    {
+      "file": "typography/Inter.ttf",
+      "format": "ttf",
+      "bytes": 876576,
+      "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
+    },
+    {
+      "file": "typography/Inter-OFL.txt",
+      "format": "txt",
+      "bytes": 4376,
+      "sha256": "5dd548d31a85f756e01d63e00d7faf1e324103ed3e9102fcbbabf2cc2db6dd39"
+    },
+    {
+      "file": "tokens.json",
+      "format": "json",
+      "bytes": 1049,
+      "sha256": "8b094495a85389701d9979b63b9e9cd786f714f11de4b65a3b91228ac4ccae1e"
+    }
+  ]
+}

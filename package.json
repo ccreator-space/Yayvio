@@ -1,5 +1,5 @@
 {
-  "name": "spawn",
+  "name": "yayvio",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -20,7 +20,13 @@
     "data:replace": "tsx server/replace-data.ts",
     "data:replace:built": "node dist/server/replace-data.js",
     "test": "tsx --test server/*.test.ts",
-    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.server.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.server.json",
+    "vault:check": "node scripts/vault.mjs check",
+    "brand:build": "node scripts/build-brand.mjs && node scripts/preview-brand.mjs && node scripts/sync-brand.mjs",
+    "brand:check": "node scripts/check-brand.mjs",
+    "brand:package": "pnpm vault:check && pnpm brand:check && python3 scripts/package-brand.py",
+    "brand:preview": "python3 -m http.server 3020 --bind 127.0.0.1",
+    "type:preview": "node scripts/preview-type.mjs"
   },
   "dependencies": {
     "@hono/node-server": "^1.18.2",
@@ -33,15 +39,19 @@
     "react-hook-form": "7.71.1"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
     "@tailwindcss/vite": "^4.1.18",
     "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^24.0.0",
     "@types/react": "^19.2.3",
     "@types/react-dom": "^19.2.3",
     "concurrently": "^9.2.1",
+    "fontkit": "3.0.0",
+    "sharp": "0.35.6",
     "tailwindcss": "^4.1.18",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3",
     "vite": "^7.1.7"
-  }
+  },
+  "license": "MIT"
 }

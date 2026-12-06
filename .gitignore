@@ -9,3 +9,6 @@ data/
 *.db-shm
 .DS_Store
 PLAN.md
+
+.local-backups/
+**/.obsidian/

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img"><title>Yayvio Optic gradient favicon</title><g transform="translate(-10 -10) scale(1.08)"><defs>
+ <linearGradient id="optic-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#BFEFFF"/><stop offset=".16" stop-color="#326CFF"/><stop offset=".34" stop-color="#153DA8"/><stop offset=".48" stop-color="#5C9EFF"/><stop offset=".62" stop-color="#0B36BD"/><stop offset=".84" stop-color="#2E7AFF"/><stop offset="1" stop-color="#99ECFF"/></linearGradient>
+ <linearGradient id="optic-rim" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#E3F7FF"/><stop offset=".28" stop-color="#347CFF"/><stop offset=".55" stop-color="#112E85"/><stop offset=".86" stop-color="#6ACDFF"/><stop offset="1" stop-color="#D6F6FF"/></linearGradient>
+ <radialGradient id="optic-face" cx=".28" cy=".12" r=".95"><stop stop-color="#264774"/><stop offset=".48" stop-color="#10274D"/><stop offset="1" stop-color="#030D23"/></radialGradient>
+ <linearGradient id="optic-eyes" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F2FCFF"/><stop offset="1" stop-color="#9CDEFF"/></linearGradient>
+ </defs><path d="M181 44L204 22Q209 17 214 22L238 46Q243 51 238 56L217 77Z" fill="url(#optic-glass)" stroke="#2251AC" stroke-width="2"/><path d="M90 38H164C204 38 222 56 222 96V164C222 204 204 222 164 222H90C50 222 32 204 32 164V96C32 56 50 38 90 38Z" fill="url(#optic-glass)" stroke="#1A56D2" stroke-width="2"/>
+
+ <rect x="49" y="55" width="156" height="150" rx="44" fill="url(#optic-face)" stroke="url(#optic-rim)" stroke-width="3"/>
+ <path d="M66 131Q87 108 119 132M137 132Q170 108 190 124" fill="none" stroke="#F0FBFF" stroke-width="13" stroke-linecap="round"/></g></svg>

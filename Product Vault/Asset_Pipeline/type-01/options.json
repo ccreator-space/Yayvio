@@ -1,0 +1,23 @@
+[
+  {
+    "name": "SpaceGrotesk",
+    "label": "01 / SPACE GROTESK",
+    "desc": "Keskin, teknik, belirgin harf detayları",
+    "weight": 600,
+    "tracking": -15
+  },
+  {
+    "name": "Sora",
+    "label": "02 / SORA",
+    "desc": "Geniş, geometrik, güçlü bir teknoloji hissi",
+    "weight": 600,
+    "tracking": -20
+  },
+  {
+    "name": "Outfit",
+    "label": "03 / OUTFIT",
+    "desc": "Akıcı, yuvarlak, maskotla daha yumuşak bir uyum",
+    "weight": 600,
+    "tracking": -10
+  }
+]

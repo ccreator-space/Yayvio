@@ -1,0 +1,14 @@
+{
+  "kind": "vector",
+  "status": "rejected",
+  "provider": "local font outlines",
+  "generator": "scripts/preview-type.mjs",
+  "qa": "QA.md",
+  "output": "comparison.png",
+  "sources": [
+    "https://github.com/google/fonts/tree/main/ofl/spacegrotesk",
+    "https://github.com/google/fonts/tree/main/ofl/sora",
+    "https://github.com/google/fonts/tree/main/ofl/outfit"
+  ],
+  "created_on": "2026-12-06"
+}

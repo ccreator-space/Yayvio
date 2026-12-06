@@ -1,0 +1,14 @@
+{
+  "status": "draft",
+  "provider": "Higgsfield CLI",
+  "cli_version": "1.2.2",
+  "model": "gpt_image_2",
+  "job_id": "83fc052a-5d0c-4ea5-b2ad-12a8360e4f7a",
+  "estimated_credits": 7,
+  "created_on": "2026-12-06",
+  "prompt": "prompt.txt",
+  "qa": "QA.md",
+  "output": "directions.png",
+  "generation_status": "completed",
+  "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HU8hJJi3XteWtxHqv7FLi5eX81/hf_20261206_152249_83fc052a-5d0c-4ea5-b2ad-12a8360e4f7a.png"
+}

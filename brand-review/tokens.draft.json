@@ -1,0 +1,34 @@
+{
+  "status": "proposal-A",
+  "color": {
+    "brand": "#245BFF",
+    "ink": "#171923",
+    "canvas": "#F7F7F2",
+    "surface": "#FFFFFF",
+    "muted": "#606776",
+    "border": "#E3E6ED",
+    "success": "#17694E",
+    "warning": "#8D510A",
+    "danger": "#B42338"
+  },
+  "font": {
+    "display": "Manrope",
+    "body": "Inter"
+  },
+  "radius": {
+    "control": 10,
+    "card": 16,
+    "hero": 32
+  },
+  "spacing": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    48,
+    64,
+    96
+  ]
+}

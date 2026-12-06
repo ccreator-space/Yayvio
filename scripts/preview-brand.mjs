@@ -1,0 +1,22 @@
+import {readFile,writeFile} from 'node:fs/promises';
+import {resolve,dirname,join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {Resvg} from '@resvg/resvg-js';
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),out=join(root,'assets/brand/v1');
+async function image(file,x,y,w,h){return `<image x="${x}" y="${y}" width="${w}" height="${h}" href="data:image/png;base64,${(await readFile(join(out,file))).toString('base64')}"/>`;}
+const panels=[{x:48,y:145,w:552,h:490,bg:'#EAF1FF',name:'01   OPTIC / ŞEFFAF MASKOT'},{x:624,y:145,w:552,h:490,bg:'#FFFFFF',name:'02   OPTIC GRADYAN İŞARET'},{x:1200,y:145,w:552,h:490,bg:'#FFFFFF',name:'03   TAM KARAKTER / ALPHA'},{x:48,y:700,w:552,h:360,bg:'#FFFFFF',name:'04   SİYAH / BEYAZ'},{x:624,y:700,w:552,h:360,bg:'#FFFFFF',name:'05   YATAY YAZILI LOGO'},{x:1200,y:700,w:552,h:360,bg:'#245BFF',name:'06   DİKEY / BEYAZ'}];
+let content=`<rect width="1800" height="1160" fill="#F5F7FC"/><text x="48" y="66" font-size="38" font-weight="700" fill="#111827">yayvio</text><text x="1752" y="63" text-anchor="end" font-size="16" fill="#53617C">OPTIC / BRAND ASSETS / V1.1</text>`;
+for(const p of panels)content+=`<text x="${p.x}" y="${p.y-15}" font-size="13" letter-spacing="1.3" fill="#53617C">${p.name}</text><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="24" fill="${p.bg}"/>`;
+content+=await image('mascot/optic-neutral-1024.png',77,145,490,490);
+content+=await image('logo/mark-color.png',705,195,390,390);
+content+=await image('app/icon-store-1024.png',1275,184,410,410);
+content+=`<rect x="324" y="700" width="276" height="360" rx="24" fill="#081A41"/>`;
+content+=await image('logo/mark-black.png',64,755,250,250);
+content+=await image('logo/mark-white.png',337,755,250,250);
+content+=await image('logo/horizontal-color.png',650,785,500,170);
+content+=await image('logo/stacked-white.png',1302,700,348,348);
+content+=`<text x="48" y="1120" font-size="15" fill="#53617C">SVG + PNG · Gerçek şeffaflık · Vektör yazı · 1024 / 512 mağaza ikonları · Favicon</text>`;
+const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1160" font-family="Inter">${content}</svg>`;
+const png=new Resvg(svg,{font:{fontFiles:[join(root,'brand-review/fonts/Inter.ttf')],loadSystemFonts:false}}).render().asPng();
+await writeFile(join(out,'preview.png'),png);
+console.log('Built brand preview');

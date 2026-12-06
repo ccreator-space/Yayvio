@@ -1,0 +1,10 @@
+{
+  "kind": "vector",
+  "status": "produced",
+  "provider": "local vector gradients and approved Higgsfield alpha master",
+  "generator": "scripts/build-brand.mjs",
+  "qa": "QA.md",
+  "output": "preview.png",
+  "revision": "1.1",
+  "created_on": "2026-12-06"
+}

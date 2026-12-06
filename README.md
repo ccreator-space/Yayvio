@@ -1,11 +1,11 @@
 <div align="center">
-  <img src="public/logo.png" alt="Spawn" width="104" />
-  <h1>Spawn</h1>
+  <img src="public/logo.png" alt="Yayvio" width="104" />
+  <h1>Yayvio</h1>
   <p><strong>İçerik takvimin, sponsor anlaşmaların ve ödemelerin tek çalışma alanında.</strong></p>
   <p>Self-hosted · React · Poyraz UI · Hono · SQLite</p>
 </div>
 
-![Spawn ürün görünümü](docs/spawn-overview.png)
+![Yayvio marka kimliği](assets/brand/v1/preview.png)
 
 ## İçerik üretirken asıl sorun içerik üretmek değil
 
@@ -16,11 +16,11 @@ YouTube, Instagram, TikTok, LinkedIn ve X için düzenli paylaşım yaparken pla
 - Ne kadar ücret kararlaştırıldı, ne kadarı tahsil edildi?
 - Hangi ödeme hâlâ bekleniyor?
 
-Spawn bu süreci içerik planından tahsilata kadar tek yerde yönetir.
+Yayvio bu süreci içerik planından tahsilata kadar tek yerde yönetir.
 
 ## Planla, yayımla, tahsil et
 
-| Alan | Spawn ile yapabileceklerin |
+| Alan | Yayvio ile yapabileceklerin |
 | --- | --- |
 | İçerik takvimi | Her platform için haftalık yayın düzenini oluştur, boş yuvaları ve gerçek içerikleri birlikte gör |
 | Sponsor yönetimi | Marka profili, web sitesi, logo, notlar ve ilgili yayınları tek sayfada tut |
@@ -79,7 +79,7 @@ pnpm start
 
 ## Hesaplar ve net kazanç
 
-Sponsor ücretini kararlaştırmak, platformdan ödeme almak ve parayı bankaya çekmek farklı aşamalardır. Spawn her aşamayı aynı içerikle ilişkilendirir.
+Sponsor ücretini kararlaştırmak, platformdan ödeme almak ve parayı bankaya çekmek farklı aşamalardır. Yayvio her aşamayı aynı içerikle ilişkilendirir.
 
 - Banka, ödeme cüzdanı ve creator paneli bakiyelerini ayrı hesaplarda izle.
 - Brüt tahsilatı kaydet; transfer ücretini ve hedef hesaba ulaşan tutarı birlikte gör.
@@ -191,3 +191,19 @@ Her profilin **Takvimi düzenle** ekranında gün, platform ve yayın saati beli
 Bir yuvadan içerik oluşturulduğunda planlanan saat forma gelir. Yayınlanan içerikte gerçek tarih ve saat ayrıca kaydedilir; haftalık planın değişmesi kayıtlı içeriğin saatini değiştirmez. Saat bilinmiyorsa alan boş bırakılabilir.
 
 Henüz başlamayan projeler için **Haftalık plan aktif** seçeneği kapatılabilir. Günler ve saatler saklanır, boş yuvalar gizlenir; kayıtlı içerikler görünmeye devam eder. Plan aynı ekrandan yeniden etkinleştirilebilir.
+
+## Marka ve tasarım çalışması
+
+Yayvio, Spawn’ın devamıdır. Mevcut React, Hono ve SQLite uygulaması üzerinde geliştirilir; içerik, sponsor ve finans kayıtları aynı veri yapısıyla çalışır.
+
+- [Marka kiti](assets/brand/v1/README.md) · [İndirilebilir paket](exports/yayvio-brand-v1.zip)
+- [Ürün kararları ve tasarım vault’u](Product%20Vault/Harita.md)
+- `pnpm brand:preview`: marka galerisini `http://localhost:3020/brand-review/` adresinde açar.
+- `pnpm vault:check` ve `pnpm brand:check`: not bağlantılarını ve görsel dosyalarını doğrular.
+- `pnpm brand:build`: kaynaklardan görselleri üretir ve uygulamadaki ikonları günceller.
+
+Öncelik takvim, onboarding ve uygulama arayüzünün yenilenmesidir. AI, e-posta entegrasyonları ve diğer yeni özellikler sonraki aşamalar için değerlendirilir.
+
+## Lisans
+
+Uygulama kodu [MIT lisansı](LICENSE) ile sunulur. Fontların kendi lisansları ilgili dosyalarla birlikte bulunur. Yayvio adı ve logo kimliği için [marka kullanım notuna](BRAND.md) bakabilirsiniz.

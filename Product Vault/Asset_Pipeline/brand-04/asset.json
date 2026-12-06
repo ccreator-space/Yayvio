@@ -1,0 +1,20 @@
+{
+  "status": "produced",
+  "provider": "Higgsfield CLI + vector construction",
+  "model": "gpt_image_2",
+  "job_id": "e5a27920-87e8-4cdf-afa8-11b31362208c",
+  "prompt": "mascot-prompt.txt",
+  "qa": "QA.md",
+  "output": "mascot-alpha.png",
+  "reference": "../brand-03/directions.png",
+  "jobs": {
+    "mascot": "e5a27920-87e8-4cdf-afa8-11b31362208c",
+    "store": "2ccc5ea4-1801-4ce3-a754-fd14f8259490",
+    "background_removal": "17fff975-4768-415e-a3c4-75a71e29c1eb"
+  },
+  "store_prompt": "store-prompt.txt",
+  "store_output": "store-source.png",
+  "export_script": "scripts/build-brand.mjs",
+  "export_manifest": "assets/brand/v1/manifest.json",
+  "created_on": "2026-12-06"
+}

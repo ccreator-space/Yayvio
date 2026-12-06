@@ -42,3 +42,5 @@ Güncel kimlik: [[Marka/03 - Yayvio Optic Kimligi]]. Yayvio adı ve Optic karakt
 - [[Marka/05 - Urun Arayuzu Ilk Tur]]
 
 - [[Marka/06 - Veri Odakli Genel Bakis]]
+
+- [[Marka/07 - Editorler ve Is Birligi Ekranlari]]

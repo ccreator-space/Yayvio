@@ -29,7 +29,7 @@ type Transaction = {
 
 const failedLogins = new Map<string, { count: number; until: number }>();
 const videoFormats = new Set(["long", "short", "reel", "tiktok", "teaser"]);
-const platforms = new Set(["YouTube", "Instagram", "TikTok", "LinkedIn", "X"]);
+const platforms = new Set(["YouTube", "Instagram", "TikTok", "LinkedIn", "X", "Substack"]);
 const currencyOk = (value: unknown): value is "TRY" | "USD" => value === "TRY" || value === "USD";
 const statusOk = (value: unknown) => value === "planned" || value === "published" || value === "cancelled";
 const isUrl = (value: unknown) => !value || (typeof value === "string" && /^https?:\/\//i.test(value));
@@ -204,7 +204,7 @@ export function createApp(db: Db) {
     if (body.enabled !== undefined && typeof body.enabled !== "boolean") return c.json({error:"Takvim durumu geçersiz."},400);
     const ids=new Set<string>();
     for(const slot of body.slots) {
-      if(!slot || typeof slot!=="object" || !validTime(slot.time) || !slot.id || typeof slot.id!=='string' || slot.id.length>100 || ids.has(slot.id) || !Number.isInteger(slot.weekday) || slot.weekday<0 || slot.weekday>6 || !platforms.has(slot.platform) || !textValue(slot.label,120) || !['long','short','reel','tiktok','teaser','carousel','tip','post','other'].includes(slot.format)) return c.json({error:"Yayın yuvalarını kontrol et."},400);
+      if(!slot || typeof slot!=="object" || !validTime(slot.time) || !slot.id || typeof slot.id!=='string' || slot.id.length>100 || ids.has(slot.id) || !Number.isInteger(slot.weekday) || slot.weekday<0 || slot.weekday>6 || !platforms.has(slot.platform) || !textValue(slot.label,120) || !['long','short','reel','tiktok','teaser','carousel','tip','post','article','newsletter','other'].includes(slot.format)) return c.json({error:"Yayın yuvalarını kontrol et."},400);
       ids.add(slot.id);
     }
     const slots=body.slots.map((slot:Slot,index:number)=>({id:slot.id,weekday:slot.weekday,platform:slot.platform,format:slot.format,label:textValue(slot.label,120),time:slot.time || null,sort_order:index}));

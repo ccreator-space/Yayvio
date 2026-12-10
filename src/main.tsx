@@ -31,7 +31,7 @@ type Rate = { date: string; usdTry: number; source: string } | null;
 type Page = "dashboard" | "calendar" | "sponsors" | "finance" | "accounts";
 
 const DAYS = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
-const PLATFORMS = ["YouTube", "Instagram", "TikTok", "LinkedIn", "X"];
+const PLATFORMS = ["YouTube", "Instagram", "TikTok", "LinkedIn", "X", "Substack"];
 const emptyMoney: Money = { TRY: { contracted: 0, received: 0, credit: 0, spent: 0, outstanding: 0 }, USD: { contracted: 0, received: 0, credit: 0, spent: 0, outstanding: 0 } };
 const trDate = (value: string) => new Date(`${value}T12:00:00Z`).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const shortDate = (value: string) => new Date(`${value}T12:00:00Z`).toLocaleDateString("tr-TR", { day: "numeric", month: "short", timeZone: "UTC" });
@@ -213,7 +213,7 @@ function DashboardPage({ profileName, data, schedule, sponsors, rate, displayCur
   </div>;
 }
 
-const FORMAT_LABELS: Record<string, string> = { long: "Uzun video", short: "Short", reel: "Reel", tiktok: "Video", carousel: "Karusel", teaser: "Duyuru", tip: "İpucu", post: "Gönderi", other: "Diğer" };
+const FORMAT_LABELS: Record<string, string> = { long: "Uzun video", short: "Short", reel: "Reel", tiktok: "Video", carousel: "Karusel", teaser: "Duyuru", tip: "İpucu", post: "Gönderi", article: "Blog / Makale", newsletter: "Haber bülteni", other: "Diğer" };
 function CalendarPage({ profile, schedule, onWeek, onAdd, onEditSchedule }: { profile:ContentProfile|undefined; schedule: Schedule | null; onWeek: (date: string) => void; onAdd: (slot?: Slot, item?: Publication) => void; onEditSchedule: () => void }) {
   const [platform, setPlatform] = useState("all");
   const [status, setStatus] = useState("all");
@@ -295,7 +295,7 @@ function PublicationForm({ profiles, defaultProfile, sponsors, slot, item, defau
     <div className="field"><label htmlFor="planned-time">Planlanan yayın saati</label><Input id="planned-time" type="time" value={plannedTime} onChange={e=>setPlannedTime(e.target.value)}/><small className="muted">Türkiye saati (UTC+3). Bilinmiyorsa boş bırakabilirsin.</small></div>
     {lockedSlotId && date !== (item?.planned_date || slot?.date) && <div className="date-warning">Tarihe, platforma ve formata uyan haftalık yayın yuvası kaydederken otomatik seçilir.</div>}
     {status === "published" && <div className="form-row"><Field label="Gerçek yayın tarihi *"><Input type="date" value={publishedDate} onChange={(e) => setPublishedDate(e.target.value)} required /></Field><div className="field"><label htmlFor="published-time">Gerçek yayın saati</label><Input id="published-time" type="time" value={publishedTime} onChange={e=>setPublishedTime(e.target.value)}/></div></div>}
-    <div className="form-row"><Field label="Platform"><select value={platform} onChange={(e) => setPlatform(e.target.value)} ><option>YouTube</option><option>Instagram</option><option>TikTok</option><option>LinkedIn</option><option>X</option></select></Field><Field label="Format"><select value={format} onChange={(e) => setFormat(e.target.value)} >{["long", "short", "reel", "tiktok", "teaser", "carousel", "tip", "post", "other"].map((v) => <option key={v} value={v}>{FORMAT_LABELS[v]||v}</option>)}</select></Field></div>
+    <div className="form-row"><Field label="Platform"><select value={platform} onChange={(e) => setPlatform(e.target.value)} ><option>YouTube</option><option>Instagram</option><option>TikTok</option><option>LinkedIn</option><option>X</option><option>Substack</option></select></Field><Field label="Format"><select value={format} onChange={(e) => setFormat(e.target.value)} >{["long", "short", "reel", "tiktok", "teaser", "carousel", "tip", "post", "article", "newsletter", "other"].map((v) => <option key={v} value={v}>{FORMAT_LABELS[v]||v}</option>)}</select></Field></div>
     <div className="form-section-heading"><h3>İş birliği</h3><p>Organik içerik veya sponsorlu yayın.</p></div><Field label="Sponsor"><select value={sponsorId} onChange={(e) => setSponsorId(e.target.value)}><option value="">Organik içerik</option>{item?.sponsor_id && !sponsors.some((s) => s.id === item.sponsor_id) && <option value={item.sponsor_id}>{item.sponsor_name || "Kaldırılmış sponsor"}</option>}{sponsors.map((s) => <option value={s.id} key={s.id}>{s.name}</option>)}</select></Field>
     {sponsorId && <div className="form-row"><Field label="Video başına ücret"><Input inputMode="decimal" value={fee} onChange={(e) => setFee(e.target.value)} placeholder="0,00" /></Field><Field label="Para birimi"><select value={currency} onChange={(e) => setCurrency(e.target.value as Currency)}><option value="TRY">TL</option><option value="USD">USD</option></select></Field></div>}
     {sponsorId && <Field label="Kazanç onayı"><select value={reviewStatus} onChange={e=>setReviewStatus(e.target.value as typeof reviewStatus)}><option value="none">Standart ödeme takibi</option><option value="upcoming">Onaya gönderilecek</option><option value="review">Ödeme incelemesinde</option><option value="approved">Onaylandı</option></select></Field>}

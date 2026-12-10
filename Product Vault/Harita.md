@@ -1,7 +1,7 @@
 ---
 tur: karar
 alan: genel
-guncelleme: 2026-12-06
+guncelleme: 2026-12-10
 ozet: "Ürün ve marka çalışma haritası"
 ---
 # Ürün ve marka çalışma haritası
@@ -46,3 +46,5 @@ Güncel kimlik: [[Marka/03 - Yayvio Optic Kimligi]]. Yayvio adı ve Optic karakt
 - [[Marka/07 - Editorler ve Is Birligi Ekranlari]]
 
 - [[Marka/08 - Giris ve Kurulum Deneyimi]]
+
+- [[Urun/03 - Blog ve Bulten Takvimi]]

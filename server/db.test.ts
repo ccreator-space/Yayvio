@@ -47,7 +47,7 @@ test("schema 1 upgrades transactions without losing existing rows", (t) => {
   legacy.close();
 
   const upgraded = openDb(file, { createIfMissing: false });
-  assert.equal(upgraded.pragma("user_version", { simple: true }), 8);
+  assert.equal(upgraded.pragma("user_version", { simple: true }), 9);
   assert.equal((upgraded.prepare("SELECT amount_minor FROM transactions WHERE id = 'old-income'").get() as { amount_minor: number }).amount_minor, 9900);
   upgraded.prepare("INSERT INTO transactions (id, kind, amount_minor, currency, occurred_on) VALUES (?, ?, ?, ?, ?)")
     .run("new-credit", "credit", 700000, "TRY", "2026-09-21");
@@ -91,7 +91,7 @@ test("schema 3 adds safe removal fields without losing records", (t) => {
   legacy.close();
 
   const upgraded = openDb(file, { createIfMissing: false });
-  assert.equal(upgraded.pragma("user_version", { simple: true }), 8);
+  assert.equal(upgraded.pragma("user_version", { simple: true }), 9);
   assert.equal((upgraded.prepare("SELECT name FROM sponsors WHERE id = 'brand'").get() as { name: string }).name, "Korunacak Sponsor");
   assert.equal((upgraded.prepare("SELECT title FROM publications WHERE id = 'video'").get() as { title: string }).title, "Korunacak Video");
   assert.equal((upgraded.prepare("SELECT deleted_at FROM sponsors WHERE id = 'brand'").get() as { deleted_at: string | null }).deleted_at, null);
@@ -131,7 +131,7 @@ test("schema 4 adds payment allocation fields and preserves finance rows", (t) =
   const upgraded = openDb(file, { createIfMissing: false });
   const payment = upgraded.prepare("SELECT amount_minor, currency, applied_minor, applied_currency, note FROM transactions WHERE id = 'linked-payment'").get() as Record<string, unknown>;
   assert.deepEqual(payment, { amount_minor: 1200000, currency: "TRY", applied_minor: 1200000, applied_currency: "TRY", note: "Korunacak tahsilat" });
-  assert.equal(upgraded.pragma("user_version", { simple: true }), 8);
+  assert.equal(upgraded.pragma("user_version", { simple: true }), 9);
   assert.equal(upgraded.pragma("integrity_check", { simple: true }), "ok");
   upgraded.close();
 });

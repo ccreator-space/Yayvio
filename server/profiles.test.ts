@@ -55,7 +55,7 @@ test('schema 6 migration preserves revisions, publications and money; reopening 
  INSERT INTO schedule_revisions SELECT id,effective_from,slots_json,created_at FROM revisions_new;
  DROP TABLE revisions_new; DROP TABLE content_profiles; PRAGMA user_version=6;`);
  const originals=db.prepare('SELECT * FROM publications').all();const money=db.prepare('SELECT * FROM transactions').all();const revisions=db.prepare('SELECT * FROM schedule_revisions').all();db.close();
- const upgraded=openDb(path);assert.equal(upgraded.pragma('user_version',{simple:true}),8);
+ const upgraded=openDb(path);assert.equal(upgraded.pragma('user_version',{simple:true}),9);
  const publication=upgraded.prepare('SELECT * FROM publications').get() as Record<string,unknown>;assert.equal(publication.profile_id,'default');delete publication.profile_id;assert.deepEqual(publication,originals[0]);
  assert.deepEqual(upgraded.prepare('SELECT * FROM transactions').all(),money);
  const revision=upgraded.prepare('SELECT * FROM schedule_revisions').get() as Record<string,unknown>;assert.equal(revision.profile_id,'default');delete revision.profile_id;assert.deepEqual(revision,revisions[0]);

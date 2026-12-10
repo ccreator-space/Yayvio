@@ -1,3 +1,4 @@
+import { correspondenceRoutes } from "./correspondence.js";
 import { profileRoutes, profileExists } from "./profiles.js";
 import { financialRoutes } from "./financial-routes.js";
 import { saveMovement } from "./ledger.js";
@@ -188,6 +189,7 @@ export function createApp(db: Db) {
 
   financialRoutes(app, db);
   profileRoutes(app, db);
+  correspondenceRoutes(app, db);
   app.get("/api/schedule-template", c => {
     const date=c.req.query("date"); if (!validDate(date)) return c.json({error:"Geçerli tarih seç."},400);
     const profileId=c.req.query("profile") || "default";

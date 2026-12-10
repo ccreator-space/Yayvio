@@ -55,7 +55,7 @@ test('schema 7 upgrade preserves all existing records, adds unknown times, and i
  db.exec('ALTER TABLE publications DROP COLUMN planned_time; ALTER TABLE publications DROP COLUMN published_time; ALTER TABLE schedule_slots DROP COLUMN time; ALTER TABLE content_profiles DROP COLUMN schedule_enabled; PRAGMA user_version=7');
  const originals=db.prepare('SELECT * FROM publications').all(),money=db.prepare('SELECT * FROM transactions').all(),revisions=db.prepare('SELECT * FROM schedule_revisions').all();db.close();
  for(let i=0;i<2;i++){
-  const upgraded=openDb(file);assert.equal(upgraded.pragma('user_version',{simple:true}),8);
+  const upgraded=openDb(file);assert.equal(upgraded.pragma('user_version',{simple:true}),9);
   const p=upgraded.prepare('SELECT * FROM publications').get() as Record<string,unknown>;
   assert.equal(p.planned_time,null);assert.equal(p.published_time,null);delete p.planned_time;delete p.published_time;assert.deepEqual(p,originals[0]);
   assert.deepEqual(upgraded.prepare('SELECT * FROM transactions').all(),money);assert.deepEqual(upgraded.prepare('SELECT * FROM schedule_revisions').all(),revisions);

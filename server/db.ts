@@ -23,7 +23,7 @@ export type Db = ReturnType<typeof openDb>;
 
 function migrate(db: Database.Database) {
   const version = db.pragma("user_version", { simple: true }) as number;
-  if (version > 8) throw new Error(`Database schema ${version} is newer than this app`);
+  if (version > 9) throw new Error(`Database schema ${version} is newer than this app`);
   db.transaction(() => {
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
@@ -189,7 +189,27 @@ function migrate(db: Database.Database) {
   if (!slotColumns.some(c=>c.name==='time')) db.exec('ALTER TABLE schedule_slots ADD COLUMN time TEXT');
   const profileColumns = db.prepare("PRAGMA table_info(content_profiles)").all() as Array<{name:string}>;
   if (!profileColumns.some(c=>c.name==='schedule_enabled')) db.exec('ALTER TABLE content_profiles ADD COLUMN schedule_enabled INTEGER NOT NULL DEFAULT 1 CHECK(schedule_enabled IN (0,1))');
-  db.pragma('user_version = 8');
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS mail_threads (
+      id TEXT PRIMARY KEY, external_id TEXT UNIQUE, subject TEXT NOT NULL,
+      contact_name TEXT NOT NULL DEFAULT '', contact_email TEXT NOT NULL DEFAULT '', company TEXT NOT NULL DEFAULT '',
+      sponsor_id TEXT REFERENCES sponsors(id), status TEXT NOT NULL DEFAULT 'needs_reply' CHECK(status IN ('needs_reply','waiting','scheduled','closed')),
+      priority TEXT NOT NULL DEFAULT 'normal' CHECK(priority IN ('normal','high')), follow_up_on TEXT,
+      next_action TEXT NOT NULL DEFAULT '', summary TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '', source_url TEXT NOT NULL DEFAULT '',
+      archived INTEGER NOT NULL DEFAULT 0 CHECK(archived IN (0,1)),
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE IF NOT EXISTS mail_messages (
+      id TEXT PRIMARY KEY, thread_id TEXT NOT NULL REFERENCES mail_threads(id),
+      kind TEXT NOT NULL CHECK(kind IN ('incoming','outgoing','draft','note')), author TEXT NOT NULL DEFAULT '', recipient TEXT NOT NULL DEFAULT '',
+      body TEXT NOT NULL, occurred_at TEXT, external_id TEXT, deleted_at TEXT,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(thread_id, external_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_mail_follow_up ON mail_threads(archived,status,follow_up_on);
+    CREATE INDEX IF NOT EXISTS idx_mail_messages_thread ON mail_messages(thread_id,occurred_at);
+  `);
+  db.pragma('user_version = 9');
   db.exec(`DROP INDEX IF EXISTS idx_publications_slot;
     CREATE UNIQUE INDEX idx_publications_slot ON publications(profile_id,planned_date,slot_id)
       WHERE slot_id IS NOT NULL AND status != 'cancelled' AND deleted_at IS NULL;`);

@@ -194,3 +194,7 @@ Henüz başlamayan projeler için **Haftalık plan aktif** seçeneği kapatılab
 ## Lisans
 
 [MIT](LICENSE)
+
+### Yazışmalar
+
+Sponsor görüşmelerini, geçmiş e-postaları ve yanıt taslaklarını aynı konuşmada tut. Sonraki adımı ve takip tarihini kaydet; kişi, konu veya mesaj metninden ara. Mailpipe kayıtlarını JSON ile içe aktar, görüşme geçmişini Markdown olarak dışa çıkar. [Aktarım biçimi ve kullanım](docs/mailpipe.md).

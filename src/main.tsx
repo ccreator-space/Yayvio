@@ -1,3 +1,4 @@
+import { CorrespondencePage } from "./Correspondence";
 import { Auth, LoadingScreen } from "./Auth";
 import { ProfileSelect, ProfileManager, type ContentProfile } from "./Profiles";
 import { AccountsPage, Field, type Account } from "./Accounts";
@@ -28,7 +29,7 @@ type Slot = { id: string; weekday: number; platform: string; format: string; lab
 type Schedule = { enabled: boolean; monday: string; profile_id: string; slots: Slot[]; publications: Publication[] };
 type Dashboard = { sponsorCount: number; publicationCount: number; publishedCount: number; plannedCount: number; money: Money; cashflow: CashflowMonth[] };
 type Rate = { date: string; usdTry: number; source: string } | null;
-type Page = "dashboard" | "calendar" | "sponsors" | "finance" | "accounts";
+type Page = "dashboard" | "calendar" | "sponsors" | "finance" | "accounts" | "mail";
 
 const DAYS = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
 const PLATFORMS = ["YouTube", "Instagram", "TikTok", "LinkedIn", "X", "Substack"];
@@ -151,11 +152,12 @@ function App() {
   const currentSponsor = sponsors.find((s) => s.id === selectedSponsorId) || null;
   const accountName = user.email.split("@")[0] || "Yönetici";
   const accountInitials = accountName.replace(/[^a-z0-9]/gi, "").slice(0, 2).toUpperCase() || "SP";
-  const headline = page === "dashboard" ? "Genel bakış" : page === "calendar" ? "İçerik takvimi" : page === "accounts" ? "Hesaplar" : page === "finance" ? "Finans" : currentSponsor ? currentSponsor.name : "Sponsorlar";
+  const headline = page === "mail" ? "Yazışmalar" : page === "dashboard" ? "Genel bakış" : page === "calendar" ? "İçerik takvimi" : page === "accounts" ? "Hesaplar" : page === "finance" ? "Finans" : currentSponsor ? currentSponsor.name : "Sponsorlar";
   const menu = [
     { key: "dashboard" as Page, label: "Genel bakış" },
     { key: "calendar" as Page, label: "İçerik takvimi" },
     { key: "sponsors" as Page, label: "Sponsorlar" },
+    { key: "mail" as Page, label: "Yazışmalar" },
     { key: "finance" as Page, label: "Finans" },
     { key: "accounts" as Page, label: "Hesaplar" },
   ];
@@ -169,12 +171,13 @@ function App() {
       <div className="sidebar-foot"><div className="avatar">{accountInitials}</div><div className="user-meta"><strong>{accountName}</strong><small>{user.email}</small></div><button className="icon-button" title="Çıkış yap" onClick={async () => { await post("/logout", {}); setUser(null); }}><LogOut size={18} /></button></div>
     </aside>
     <main className="main-content">
-      <header className="topbar"><div className="topbar-context"><h1>{headline}</h1><ProfileSelect profiles={profiles} selected={profileId} onSelect={selectProfile} onManage={()=>setProfileManager('manage')} onCreate={()=>setProfileManager('new')}/></div><div className="topbar-actions"><CurrencySwitch value={displayCurrency} onChange={setDisplayCurrency} /><span className="today-chip">{trDate(todayIstanbul())}</span><Button onClick={() => openPublication()}><Plus size={17} /> Yeni içerik</Button></div></header>
+      <header className="topbar"><div className="topbar-context"><h1>{headline}</h1>{page!=="mail"&&<ProfileSelect profiles={profiles} selected={profileId} onSelect={selectProfile} onManage={()=>setProfileManager('manage')} onCreate={()=>setProfileManager('new')}/>}</div><div className="topbar-actions">{page!=="mail"&&<CurrencySwitch value={displayCurrency} onChange={setDisplayCurrency} />}<span className="today-chip">{trDate(todayIstanbul())}</span>{page!=="mail"&&<Button onClick={() => openPublication()}><Plus size={17} /> Yeni içerik</Button>}</div></header>
       {error && <div className="error-banner">{error}<button onClick={() => setError("")}><CloseIcon size={16} /></button></div>}
       {page === "dashboard" && <DashboardPage profileName={profiles.find(p=>p.id===profileId)?.name||"Ana profil"} data={dashboard} schedule={schedule} sponsors={sponsors} rate={rate} displayCurrency={displayCurrency} onCalendar={() => setPage("calendar")} onSponsor={(id) => { setSelectedSponsorId(id); setPage("sponsors"); }} onAdd={() => openPublication()} />}
       {page === "calendar" && <CalendarPage key={profileId} profile={profiles.find(p=>p.id===profileId)} schedule={schedule?.profile_id===profileId?schedule:null} onWeek={setWeek} onAdd={openPublication} onEditSchedule={() => setScheduleEditor(true)} />}
       {page === "sponsors" && (currentSponsor ? <SponsorDetail profileId={profileId} profiles={profiles} key={`${currentSponsor.id}-${revision}`} sponsor={currentSponsor} rate={rate} displayCurrency={displayCurrency} onBack={() => setSelectedSponsorId(null)} onEdit={() => { setError(""); setModal("sponsor"); }} onDelete={() => void deleteSponsor(currentSponsor)} onAddPublication={() => openPublication()} onAddSlotPublication={(slot) => openPublication(slot)} onAddTransaction={() => openTransaction()} onAddPayment={(publication) => openTransaction(undefined, publication)} onEditTransaction={openTransaction} onEditPublication={(item) => openPublication(undefined, item)} /> : <SponsorsPage sponsors={sponsors.filter((s) => s.name.toLocaleLowerCase("tr").includes(search.toLocaleLowerCase("tr")))} search={search} rate={rate} displayCurrency={displayCurrency} onSearch={setSearch} onSelect={setSelectedSponsorId} onAdd={() => { setError(""); setModal("sponsor"); }} />)}
       {page === "finance" && <FinancePage dashboard={dashboard} transactions={transactions} rate={rate} displayCurrency={displayCurrency} onAdd={() => openTransaction()} onEdit={openTransaction} />}
+      {page === "mail" && <CorrespondencePage sponsors={sponsors}/> }
       {page === "accounts" && <AccountsPage initialMovementId={accountMovementId} sponsors={sponsors} currency={displayCurrency} rate={rate} onChanged={() => {void refresh();setRevision(n=>n+1);}} />}
     </main>
     {profileManager && <ProfileManager startNew={profileManager==='new'} profiles={profiles} close={()=>setProfileManager(null)} onSaved={async id=>{const r=await api<{profiles:ContentProfile[]}>("/profiles");setProfiles(r.profiles);selectProfile(id);setProfileManager(null);await refresh();}}/>}

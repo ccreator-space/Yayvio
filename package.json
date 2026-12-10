@@ -36,7 +36,9 @@
     "poyraz-ui": "3.0.2",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
-    "react-hook-form": "7.71.1"
+    "react-hook-form": "7.71.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",

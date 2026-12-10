@@ -14,6 +14,10 @@ Masaüstünde solda arama, durum filtreleri ve konuşma listesi; sağda seçili 
 
 Gelen/gönderilmiş mesaj, taslak ve iç not görsel ve veri olarak ayrılır. Konu, kişi, firma, sponsor, sonraki adım ve takip tarihi elle düzenlenebilir. Taslak kaydetme e-posta göndermez. Takip filtresi bir bildirim servisi değildir.
 
+Uzun konuşmalarda masaüstü yazışma listesi ekranın üstüne sabitlenir; arama ve filtreler görünür kalırken liste kendi içinde kayar. Gelen mesajlar yeşil, gönderilenler mavi, taslaklar mor etiket ve kenarlık taşır; yön ikonları ve metin etiketleri renk ayrımını destekler.
+
+Özet ve notlar GFM Markdown olarak gösterilir: başlıklar 12–16 px, listeler, tablolar, alıntılar ve kod blokları desteklenir. Ham HTML çalıştırılmaz, uzak görseller yüklenmez. Mesaj gövdeleri düz metin kalır; kayıtlı metinler dönüştürülmez.
+
 ## Veri
 
 Şema 9 yalnızca mail_threads ve mail_messages tablolarını ekler. Yazışmalar arşivlenebilir; mesajlar geri getirilebilir şekilde kaldırılır. İçerik düz metin gösterilir. İşlemler mevcut oturumla yetkilendirilir.

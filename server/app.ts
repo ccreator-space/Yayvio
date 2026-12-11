@@ -30,7 +30,7 @@ type Transaction = {
 
 const failedLogins = new Map<string, { count: number; until: number }>();
 const videoFormats = new Set(["long", "short", "reel", "tiktok", "teaser"]);
-const platforms = new Set(["YouTube", "Instagram", "TikTok", "LinkedIn", "X", "Substack"]);
+const platforms = new Set(["YouTube", "Instagram", "TikTok", "LinkedIn", "X", "Substack", "Reddit"]);
 const currencyOk = (value: unknown): value is "TRY" | "USD" => value === "TRY" || value === "USD";
 const statusOk = (value: unknown) => value === "planned" || value === "published" || value === "cancelled";
 const isUrl = (value: unknown) => !value || (typeof value === "string" && /^https?:\/\//i.test(value));

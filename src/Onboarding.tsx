@@ -11,7 +11,7 @@ const FORMAT_LABELS:Record<string,string>={long:'Uzun video',short:'Short',reel:
 const STEP_HELP=['Günlerini ve kanallarını seç','İş birliği yaptığın markalar','İçerik ve ödeme geçmişin','Kontrol et ve başla'];
 
 type Currency = "TRY" | "USD";
-type Platform = "YouTube" | "Instagram" | "TikTok" | "LinkedIn" | "X" | "Substack";
+type Platform = "YouTube" | "Instagram" | "TikTok" | "LinkedIn" | "X" | "Substack" | "Reddit";
 type SlotDraft = { client_id: string; weekday: number; platform: Platform; format: string; label: string; time?:string };
 type SponsorDraft = { client_id: string; name: string; website_url: string; logo_url: string; notes: string };
 type PublicationDraft = { client_id: string; sponsor_ref: string; title: string; platform: Platform; format: string; planned_date: string; published_date: string; status: "planned" | "published"; url: string; fee: string; currency: Currency; notes: string };
@@ -25,10 +25,10 @@ const DAYS = [
 ];
 const PLATFORMS: Array<{ value: Platform; label: string }> = [
   { value: "YouTube", label: "YouTube" }, { value: "Instagram", label: "Instagram" }, { value: "TikTok", label: "TikTok" },
-  { value: "LinkedIn", label: "LinkedIn" }, { value: "X", label: "X" }, { value: "Substack", label: "Substack" },
+  { value: "LinkedIn", label: "LinkedIn" }, { value: "X", label: "X" }, { value: "Substack", label: "Substack" }, { value: "Reddit", label: "Reddit" },
 ];
 const FORMATS: Record<Platform, string[]> = {
-  YouTube: ["long", "short"], Instagram: ["reel", "carousel"], TikTok: ["tiktok", "carousel"], LinkedIn: ["teaser", "carousel", "tip", "post", "article", "newsletter"], X: ["tip", "post"], Substack: ["article", "newsletter"],
+  YouTube: ["long", "short"], Instagram: ["reel", "carousel"], TikTok: ["tiktok", "carousel"], LinkedIn: ["teaser", "carousel", "tip", "post", "article", "newsletter"], X: ["tip", "post"], Substack: ["article", "newsletter"], Reddit: ["post"],
 };
 const TEMPLATE: Omit<SlotDraft, "client_id">[] = [
   { weekday: 1, platform: "YouTube", format: "long", label: "Haftanın uzun videosu" },

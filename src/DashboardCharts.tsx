@@ -10,7 +10,7 @@ type Props = {
   rate: { usdTry: number } | null;
   profileName: string;
 };
-const channels = ['YouTube','Instagram','TikTok','LinkedIn','X','Substack'];
+const channels = ['YouTube','Instagram','TikTok','LinkedIn','X','Substack','Reddit'];
 const money = (amount: number, currency: 'TRY' | 'USD') => new Intl.NumberFormat('tr-TR', { style:'currency', currency, maximumFractionDigits:2 }).format(amount/100);
 const monthLabel = (month: string) => new Date(`${month}-01T12:00:00Z`).toLocaleDateString('tr-TR',{month:'short',timeZone:'UTC'});
 const dayLabel = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('tr-TR',{day:'numeric',month:'short',timeZone:'UTC'});

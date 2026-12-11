@@ -3,7 +3,7 @@ import { bodyLimit } from 'hono/body-limit';
 import { randomUUID } from 'node:crypto';
 import type { Db } from './db.js';
 
-const platforms = new Set(['YouTube','Instagram','TikTok','LinkedIn','X','Substack']);
+const platforms = new Set(['YouTube','Instagram','TikTok','LinkedIn','X','Substack','Reddit']);
 export function profileExists(db: Db, id: unknown): boolean {
   return typeof id === 'string' && !!db.prepare('SELECT 1 FROM content_profiles WHERE id=?').get(id);
 }

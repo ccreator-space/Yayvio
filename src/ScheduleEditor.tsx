@@ -3,11 +3,11 @@ import { Button, Input } from 'poyraz-ui/atoms';
 import { AtSign, Instagram, Linkedin, Music2, Youtube, Newspaper, Plus, Trash2, ArrowUp, ArrowDown } from 'lucide-react';
 import { Dialog, Field, financeApi, today } from './Accounts';
 type Slot = {id:string;weekday:number;platform:string;format:string;label:string;time?:string|null};
-const platforms=['YouTube','Instagram','TikTok','LinkedIn','X','Substack'];
-const formats:Record<string,string[]>={YouTube:['long','short'],Instagram:['reel','carousel','post'],TikTok:['tiktok','carousel'],LinkedIn:['teaser','carousel','tip','post','article','newsletter'],X:['tip','post'],Substack:['article','newsletter']};
+const platforms=['YouTube','Instagram','TikTok','LinkedIn','X','Substack','Reddit'];
+const formats:Record<string,string[]>={YouTube:['long','short'],Instagram:['reel','carousel','post'],TikTok:['tiktok','carousel'],LinkedIn:['teaser','carousel','tip','post','article','newsletter'],X:['tip','post'],Substack:['article','newsletter'],Reddit:['post']};
 const formatLabel:Record<string,string>={long:'Uzun video',short:'Short',reel:'Reel',tiktok:'TikTok',teaser:'Duyuru',carousel:'Carousel',tip:'İpucu',post:'Gönderi',article:'Blog / Makale',newsletter:'Haber bülteni',other:'Diğer'};
 const days=[{n:1,label:'Pazartesi'},{n:2,label:'Salı'},{n:3,label:'Çarşamba'},{n:4,label:'Perşembe'},{n:5,label:'Cuma'},{n:6,label:'Cumartesi'},{n:0,label:'Pazar'}];
-export function PlatformIcon({platform,size=18}:{platform:string;size?:number}) {const Icon=platform==='YouTube'?Youtube:platform==='Instagram'?Instagram:platform==='TikTok'?Music2:platform==='LinkedIn'?Linkedin:platform==='Substack'?Newspaper:AtSign;return <Icon size={size}/>;}
+export function PlatformIcon({platform,size=18}:{platform:string;size?:number}) {if(platform==='Reddit')return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><ellipse cx="12" cy="14.5" rx="8" ry="5.5"/><path d="M5 11a2.5 2.5 0 1 0-1 4M19 11a2.5 2.5 0 1 1 1 4M12 9l1-5 4 1"/><circle cx="19" cy="5" r="2"/><circle cx="9" cy="13" r=".8" fill="currentColor"/><circle cx="15" cy="13" r=".8" fill="currentColor"/><path d="M8.5 16.5q3.5 2.5 7 0"/></svg>;const Icon=platform==='YouTube'?Youtube:platform==='Instagram'?Instagram:platform==='TikTok'?Music2:platform==='LinkedIn'?Linkedin:platform==='Substack'?Newspaper:AtSign;return <Icon size={size}/>;}
 const monday=(s:string)=>{const d=new Date(`${s}T12:00:00Z`);d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10);};
 export function ScheduleEditor({profileId,close,onSaved}:{profileId:string;close:()=>void;onSaved:()=>Promise<void>}) {
  const [enabled,setEnabled]=useState(true);

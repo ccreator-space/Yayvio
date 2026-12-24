@@ -22,3 +22,41 @@ export function calendarEntries<S extends CalendarSlot, P extends CalendarPublic
     return `${item?.title || slot?.label || ''} ${item?.sponsor_name || ''}`.toLocaleLowerCase('tr').includes(filter.query.toLocaleLowerCase('tr'));
   }).sort((a, b) => (calendarTime(a) || '99:99').localeCompare(calendarTime(b) || '99:99'));
 }
+
+export const isSocialChannel = (platform: string) => ['X', 'Reddit', 'LinkedIn'].includes(platform);
+export type SocialKind = 'comment' | 'post';
+export type SocialSelection = { day: string; platform: string; kind: SocialKind };
+export type DayGroup<S extends CalendarSlot, P extends CalendarPublication> = SocialSelection & {
+  rows: CalendarRow<S, P>[];
+};
+
+export function isComment(entry: { platform: string; format: string; title?: string }) {
+  if (!isSocialChannel(entry.platform)) return false;
+  if (entry.format === 'comment') return true;
+  // Older imports stored comments under "other" or "post". Only match explicit title prefixes.
+  return ['other', 'post'].includes(entry.format) &&
+    /^(?:(?:x|reddit|linkedin)\s+)?(?:yorum(?:u)?|yanıt(?:ı)?|reply|comment)\s*[:·–—-]/iu.test(entry.title?.trim() ?? '');
+}
+
+export function groupDay<S extends CalendarSlot, P extends CalendarPublication>(day: string, rows: CalendarRow<S, P>[]) {
+  const cards: (CalendarRow<S, P> | DayGroup<S, P>)[] = [];
+  const groups = new Map<string, DayGroup<S, P>>();
+  for (const row of rows) {
+    const entry = row.item ?? row.slot!;
+    const platform = entry.platform;
+    if (!isSocialChannel(platform)) {
+      cards.push(row);
+      continue;
+    }
+    const kind = isComment(entry) ? 'comment' : 'post';
+    const key = platform + ':' + kind;
+    let group = groups.get(key);
+    if (!group) {
+      group = { day, platform, kind, rows: [] };
+      groups.set(key, group);
+      cards.push(group);
+    }
+    group.rows.push(row);
+  }
+  return cards;
+}

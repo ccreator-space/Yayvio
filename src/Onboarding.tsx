@@ -7,7 +7,7 @@ import { Field } from './Accounts';
 import logo from '../assets/brand/v1/logo/horizontal-color.svg';
 import mascot from '../assets/brand/v1/mascot/optic-neutral-512.png';
 
-const FORMAT_LABELS:Record<string,string>={long:'Uzun video',short:'Short',reel:'Reel',tiktok:'Video',carousel:'Karusel',teaser:'Duyuru',tip:'İpucu',post:'Gönderi',article:'Blog / Makale',newsletter:'Haber bülteni'};
+const FORMAT_LABELS:Record<string,string>={long:'Uzun video',short:'Short',reel:'Reel',tiktok:'Video',carousel:'Karusel',teaser:'Duyuru',tip:'İpucu',post:'Gönderi',comment:'Yorum',article:'Blog / Makale',newsletter:'Haber bülteni'};
 const STEP_HELP=['Günlerini ve kanallarını seç','İş birliği yaptığın markalar','İçerik ve ödeme geçmişin','Kontrol et ve başla'];
 
 type Currency = "TRY" | "USD";
@@ -28,7 +28,7 @@ const PLATFORMS: Array<{ value: Platform; label: string }> = [
   { value: "LinkedIn", label: "LinkedIn" }, { value: "X", label: "X" }, { value: "Substack", label: "Substack" }, { value: "Reddit", label: "Reddit" },
 ];
 const FORMATS: Record<Platform, string[]> = {
-  YouTube: ["long", "short"], Instagram: ["reel", "carousel"], TikTok: ["tiktok", "carousel"], LinkedIn: ["teaser", "carousel", "tip", "post", "article", "newsletter"], X: ["tip", "post"], Substack: ["article", "newsletter"], Reddit: ["post"],
+  YouTube: ["long", "short"], Instagram: ["reel", "carousel"], TikTok: ["tiktok", "carousel"], LinkedIn: ["teaser", "carousel", "tip", "post", "article", "newsletter", 'comment'], X: ["tip", "post", 'comment'], Substack: ["article", "newsletter"], Reddit: ["post", 'comment'],
 };
 const TEMPLATE: Omit<SlotDraft, "client_id">[] = [
   { weekday: 1, platform: "YouTube", format: "long", label: "Haftanın uzun videosu" },

@@ -206,7 +206,7 @@ export function createApp(db: Db) {
     if (body.enabled !== undefined && typeof body.enabled !== "boolean") return c.json({error:"Takvim durumu geçersiz."},400);
     const ids=new Set<string>();
     for(const slot of body.slots) {
-      if(!slot || typeof slot!=="object" || !validTime(slot.time) || !slot.id || typeof slot.id!=='string' || slot.id.length>100 || ids.has(slot.id) || !Number.isInteger(slot.weekday) || slot.weekday<0 || slot.weekday>6 || !platforms.has(slot.platform) || !textValue(slot.label,120) || !['long','short','reel','tiktok','teaser','carousel','tip','post','article','newsletter','other'].includes(slot.format)) return c.json({error:"Yayın yuvalarını kontrol et."},400);
+      if(!slot || typeof slot!=="object" || !validTime(slot.time) || !slot.id || typeof slot.id!=='string' || slot.id.length>100 || ids.has(slot.id) || !Number.isInteger(slot.weekday) || slot.weekday<0 || slot.weekday>6 || !platforms.has(slot.platform) || !textValue(slot.label,120) || !['long','short','reel','tiktok','teaser','carousel','tip','post','comment','article','newsletter','other'].includes(slot.format)) return c.json({error:"Yayın yuvalarını kontrol et."},400);
       ids.add(slot.id);
     }
     const slots=body.slots.map((slot:Slot,index:number)=>({id:slot.id,weekday:slot.weekday,platform:slot.platform,format:slot.format,label:textValue(slot.label,120),time:slot.time || null,sort_order:index}));
@@ -495,7 +495,15 @@ function resolvedSlotId(body: Record<string, unknown>, db: Db): string | null {
   const weekday = new Date(`${body.planned_date}T12:00:00Z`).getUTCDay();
   const candidates=slots.filter(slot=>slot.weekday===weekday && slot.platform===body.platform && slot.format===body.format);
   const matching=body.planned_time ? candidates.filter(slot=>slot.time===body.planned_time) : candidates;
-  return matching.length===1 ? matching[0]!.id : null;
+  if (matching.length !== 1) return null;
+  const slotId = matching[0]!.id;
+  // Extra social activity may share a time with a filled template. Explicit slot requests stay exclusive.
+  if (body.allow_extra === true && ["X", "Reddit", "LinkedIn"].includes(body.platform)) {
+    const occupied = db.prepare("SELECT 1 FROM publications WHERE profile_id=? AND planned_date=? AND slot_id=? AND deleted_at IS NULL AND status!='cancelled'")
+      .get(body.profile_id, body.planned_date, slotId);
+    if (occupied) return null;
+  }
+  return slotId;
 }
 
 function validateTransaction(body: Record<string, unknown>, db: Db): string | null {

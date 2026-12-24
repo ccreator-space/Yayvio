@@ -52,3 +52,5 @@ Güncel kimlik: [[Marka/03 - Yayvio Optic Kimligi]]. Yayvio adı ve Optic karakt
 - [[Urun/04 - Yazismalar]]
 
 - [[Urun/05 - Reddit Takvimi]]
+
+- [[Urun/06 - Gunluk Sosyal Gruplar]]

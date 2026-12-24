@@ -6,11 +6,11 @@ import { ScheduleEditor, PlatformIcon } from "./ScheduleEditor";
 import { useCallback, useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { Button, Card, CardContent, CardHeader, CardTitle, Input, Textarea } from "poyraz-ui/atoms";
-import { ArrowDownLeft, ArrowUpRight, CreditCard, CalendarDays, ChevronLeft, ChevronRight, CircleDollarSign, Clapperboard, LayoutGrid, List, SlidersHorizontal, LogOut, Plus, Search, Trash2, X as CloseIcon } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, CreditCard, CalendarDays, ChevronLeft, ChevronRight, CircleDollarSign, Clapperboard, LayoutGrid, List, PencilLine, SlidersHorizontal, LogOut, Plus, Search, Trash2, X as CloseIcon } from "lucide-react";
 import "poyraz-ui/preset.css";
 import "./style.css";
 import "./yayvio.css";
-import { calendarEntries, calendarTime } from "./calendar-view";
+import { calendarEntries, calendarTime, groupDay, isSocialChannel, isComment, type DayGroup, type SocialSelection, type SocialKind } from "./calendar-view";
 import sidebarLogo from "../assets/brand/v1/logo/horizontal-color.svg";
 import compactLogo from "../assets/brand/v1/logo/mark-color.svg";
 import { EditorSheet } from "./EditorSheet";
@@ -84,6 +84,7 @@ function App() {
   const [editingPublication, setEditingPublication] = useState<Publication | null>(null);
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
   const [presetTransactionPublication, setPresetTransactionPublication] = useState<Publication | null>(null);
+  const [socialPreset, setSocialPreset] = useState<SocialSelection>();
   const [presetSlot, setPresetSlot] = useState<Slot | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -118,7 +119,7 @@ function App() {
   useEffect(() => { if (user) api<OnboardingStatus>("/onboarding").then(setOnboarding).catch((caught) => setError((caught as Error).message)); else setOnboarding(null); }, [user]);
   useEffect(() => { localStorage.setItem("spawn-display-currency", displayCurrency); }, [displayCurrency]);
 
-  const openPublication = (slot?: Slot, item?: Publication) => { setPresetSlot(slot || null); setEditingPublication(item || null); setError(""); setModal("publication"); };
+  const openPublication: OpenPublication = (slot, item, preset) => { setSocialPreset(preset); setPresetSlot(slot || null); setEditingPublication(item || null); setError(""); setModal("publication"); };
   const openTransaction = (item?: Transaction, publication?: Publication) => { if(item?.movement_id){setAccountMovementId(item.movement_id);setPage("accounts");return;} setEditingTransaction(item || null); setPresetTransactionPublication(publication || null); setError(""); setModal("transaction"); };
   const closeModal = () => { setModal(null); setEditingPublication(null); setEditingTransaction(null); setPresetTransactionPublication(null); setPresetSlot(null); setError(""); };
   const afterSave = async () => { closeModal(); setRevision((n) => n + 1); await refresh(); };
@@ -174,7 +175,7 @@ function App() {
       <header className="topbar"><div className="topbar-context"><h1>{headline}</h1>{page!=="mail"&&<ProfileSelect profiles={profiles} selected={profileId} onSelect={selectProfile} onManage={()=>setProfileManager('manage')} onCreate={()=>setProfileManager('new')}/>}</div><div className="topbar-actions">{page!=="mail"&&<CurrencySwitch value={displayCurrency} onChange={setDisplayCurrency} />}<span className="today-chip">{trDate(todayIstanbul())}</span>{page!=="mail"&&<Button onClick={() => openPublication()}><Plus size={17} /> Yeni içerik</Button>}</div></header>
       {error && <div className="error-banner">{error}<button onClick={() => setError("")}><CloseIcon size={16} /></button></div>}
       {page === "dashboard" && <DashboardPage profileName={profiles.find(p=>p.id===profileId)?.name||"Ana profil"} data={dashboard} schedule={schedule} sponsors={sponsors} rate={rate} displayCurrency={displayCurrency} onCalendar={() => setPage("calendar")} onSponsor={(id) => { setSelectedSponsorId(id); setPage("sponsors"); }} onAdd={() => openPublication()} />}
-      {page === "calendar" && <CalendarPage key={profileId} profile={profiles.find(p=>p.id===profileId)} schedule={schedule?.profile_id===profileId?schedule:null} onWeek={setWeek} onAdd={openPublication} onEditSchedule={() => setScheduleEditor(true)} />}
+      {page === "calendar" && <CalendarPage key={profileId} profile={profiles.find(p=>p.id===profileId)} schedule={schedule?.profile_id===profileId?schedule:null} onWeek={setWeek} onAdd={openPublication} editing={modal !== null} busy={busy} error={error} onDelete={deletePublication} onEditSchedule={() => setScheduleEditor(true)} />}
       {page === "sponsors" && (currentSponsor ? <SponsorDetail profileId={profileId} profiles={profiles} key={`${currentSponsor.id}-${revision}`} sponsor={currentSponsor} rate={rate} displayCurrency={displayCurrency} onBack={() => setSelectedSponsorId(null)} onEdit={() => { setError(""); setModal("sponsor"); }} onDelete={() => void deleteSponsor(currentSponsor)} onAddPublication={() => openPublication()} onAddSlotPublication={(slot) => openPublication(slot)} onAddTransaction={() => openTransaction()} onAddPayment={(publication) => openTransaction(undefined, publication)} onEditTransaction={openTransaction} onEditPublication={(item) => openPublication(undefined, item)} /> : <SponsorsPage sponsors={sponsors.filter((s) => s.name.toLocaleLowerCase("tr").includes(search.toLocaleLowerCase("tr")))} search={search} rate={rate} displayCurrency={displayCurrency} onSearch={setSearch} onSelect={setSelectedSponsorId} onAdd={() => { setError(""); setModal("sponsor"); }} />)}
       {page === "finance" && <FinancePage dashboard={dashboard} transactions={transactions} rate={rate} displayCurrency={displayCurrency} onAdd={() => openTransaction()} onEdit={openTransaction} />}
       {page === "mail" && <CorrespondencePage sponsors={sponsors}/> }
@@ -185,7 +186,7 @@ function App() {
     {modal && <EditorSheet key={`${modal}-${editingPublication?.id||editingTransaction?.id||currentSponsor?.id||'new'}`} busy={busy} close={closeModal} title={modal === "sponsor" ? currentSponsor ? "Sponsoru düzenle" : "Yeni sponsor" : modal === "publication" ? editingPublication ? "İçeriği düzenle" : "Yeni içerik" : editingTransaction ? "İşlemi düzenle" : "Yeni işlem"} description={modal === "publication" ? "Yayın planını, kanalını ve sponsor bilgilerini düzenle." : modal === "sponsor" ? "Marka bilgileri ve iş birliği notlarını bir arada tut." : "Tutarı, ilgili içeriği ve ödeme hesabını belirle."}>
       {error && <div className="form-error">{error}</div>}
       {modal === "sponsor" && <SponsorForm sponsor={currentSponsor} busy={busy} onSubmit={async (data) => { setBusy(true); setError(""); try { if (currentSponsor) await patch(`/sponsors/${currentSponsor.id}`, data); else await post("/sponsors", data); await afterSave(); } catch (e) { setError((e as Error).message); } finally { setBusy(false); } }} />}
-      {modal === "publication" && <PublicationForm profiles={profiles} defaultProfile={profileId} sponsors={sponsors} slot={presetSlot} item={editingPublication} defaultSponsor={page === "sponsors" ? selectedSponsorId : null} busy={busy} onDelete={editingPublication ? () => void deletePublication(editingPublication) : undefined} onSubmit={async (data) => { setBusy(true); setError(""); try { if (editingPublication) await patch(`/publications/${editingPublication.id}`, data); else await post("/publications", data); await afterSave(); } catch (e) { setError((e as Error).message); } finally { setBusy(false); } }} />}
+      {modal === "publication" && <PublicationForm preset={socialPreset} profiles={profiles} defaultProfile={profileId} sponsors={sponsors} slot={presetSlot} item={editingPublication} defaultSponsor={page === "sponsors" ? selectedSponsorId : null} busy={busy} onDelete={editingPublication ? () => void deletePublication(editingPublication) : undefined} onSubmit={async (data) => { setBusy(true); setError(""); try { if (editingPublication) await patch(`/publications/${editingPublication.id}`, data); else await post("/publications", data); await afterSave(); } catch (e) { setError((e as Error).message); } finally { setBusy(false); } }} />}
       {modal === "transaction" && <TransactionForm sponsors={sponsors} item={editingTransaction} defaultSponsor={page === "sponsors" ? selectedSponsorId : null} defaultPublication={presetTransactionPublication} rate={rate} busy={busy} onDelete={editingTransaction ? () => void deleteTransaction(editingTransaction) : undefined} onSubmit={async (data) => { setBusy(true); setError(""); try { if (editingTransaction) await patch(`/transactions/${editingTransaction.id}`, data); else await post("/transactions", data); await afterSave(); } catch (e) { setError((e as Error).message); } finally { setBusy(false); } }} />}
     </EditorSheet>}
   </div>;
@@ -216,11 +217,77 @@ function DashboardPage({ profileName, data, schedule, sponsors, rate, displayCur
   </div>;
 }
 
-const FORMAT_LABELS: Record<string, string> = { long: "Uzun video", short: "Short", reel: "Reel", tiktok: "Video", carousel: "Karusel", teaser: "Duyuru", tip: "İpucu", post: "Gönderi", article: "Blog / Makale", newsletter: "Haber bülteni", other: "Diğer" };
-function CalendarPage({ profile, schedule, onWeek, onAdd, onEditSchedule }: { profile:ContentProfile|undefined; schedule: Schedule | null; onWeek: (date: string) => void; onAdd: (slot?: Slot, item?: Publication) => void; onEditSchedule: () => void }) {
+const FORMAT_LABELS: Record<string, string> = { long: "Uzun video", short: "Short", reel: "Reel", tiktok: "Video", carousel: "Karusel", teaser: "Duyuru", tip: "İpucu", post: "Gönderi", comment: "Yorum", article: "Blog / Makale", newsletter: "Haber bülteni", other: "Diğer" };
+type SocialGroup = DayGroup<Slot, Publication>;
+type OpenPublication = (slot?: Slot, item?: Publication, preset?: SocialSelection) => void;
+
+function GroupCard({ group, open }: { group: SocialGroup; open: () => void }) {
+  const { platform, kind, rows } = group;
+  const saved = rows.filter(row => row.item).length;
+  const published = rows.filter(row => row.item?.status === 'published').length;
+  const planned = saved - published;
+  const empty = rows.length - saved;
+  const label = kind === 'comment' ? 'Yorumlar' : 'Gönderiler';
+  return <button type="button" className={`publication-card social-card ${platform.toLowerCase()} ${saved ? '' : 'template'}`}
+    aria-haspopup="dialog" onClick={open}>
+    <span className="publication-card-top"><span className="channel-icon"><PlatformIcon platform={platform}/></span>{platform}<ChevronRight className="social-arrow" size={14}/></span>
+    <span className="social-count"><strong>{label}</strong><b>{saved}</b></span>
+    <span className="social-totals">
+      {published > 0 && <span className="published">{published} yayında</span>}
+      {planned > 0 && <span>{planned} planlı</span>}
+      {empty > 0 && <span className="empty">{empty} boş yuva</span>}
+    </span>
+  </button>;
+}
+
+function SocialSheet({ group, onAdd, close, onDelete, busy, error }: {
+  group: SocialGroup; onAdd: OpenPublication; close: () => void;
+  onDelete: (item: Publication) => void; busy: boolean; error: string;
+}) {
+  const { day, platform, kind, rows } = group;
+  const comments = kind === 'comment';
+  const title = platform + (comments ? ' yorumları' : ' gönderileri');
+  const add = (kind: SocialKind) => onAdd(undefined, undefined, { day, platform, kind });
+  return <EditorSheet title={title} description={trDate(day)} icon={<PlatformIcon platform={platform} size={21}/>}
+    close={close} busy={busy} guardChanges={false} showStatus={false}>
+    <div className="social-actions">
+      <Button size="sm" disabled={busy} onClick={() => add(kind)}><Plus size={16}/>{comments ? 'Yorum ekle' : 'Gönderi ekle'}</Button>
+      <Button variant="outline" size="sm" disabled={busy} onClick={() => add(comments ? 'post' : 'comment')}><Plus size={16}/>{comments ? 'Gönderi ekle' : 'Yorum ekle'}</Button>
+    </div>
+    {error && <div className="form-error" role="alert">{error}</div>}
+    {!rows.length && <p className="muted">Bu görünümde kayıt kalmadı.</p>}
+    <ol className="social-entries">
+      {rows.map(({ slot, item }) => {
+        const time = item?.status === 'published' ? item.published_time : calendarTime({ item, slot });
+        const format = item?.format ?? slot!.format;
+        if (!item) return <li key={slot!.id} className="social-vacancy">
+          <button disabled={busy} onClick={() => onAdd(slot)}><Plus size={16}/><span>{slot!.label}</span><time>{time}</time></button>
+        </li>;
+        return <li key={item.id}>
+          <div className="social-meta">
+            <span className={`card-status ${item.status}`}>{item.status === 'published' ? 'Yayında' : 'Planlı'}</span>
+            <time>{item.status === 'published' && item.published_date && item.published_date !== day && shortDate(item.published_date) + ' · '}{time || 'Saat belirtilmedi'}</time>
+            <span>{comments ? 'Yorum' : FORMAT_LABELS[format] || format}</span>
+          </div>
+          <strong>{item.title}</strong>
+          {item.notes && <p>{item.notes}</p>}
+          {item.sponsor_name && <small>{item.sponsor_name}</small>}
+          <div className="social-tools">
+            {item.url && /^https?:\/\//i.test(item.url) && <a href={item.url} target="_blank" rel="noopener noreferrer"><ArrowUpRight size={15}/>Bağlantıyı aç</a>}
+            <button disabled={busy} onClick={() => onAdd(slot, item)}><PencilLine size={14}/>Düzenle</button>
+            <button className="social-remove" disabled={busy} onClick={() => onDelete(item)} aria-label={item.title + ' kaydını kaldır'}><Trash2 size={15}/>Kaldır</button>
+          </div>
+        </li>;
+      })}
+    </ol>
+  </EditorSheet>;
+}
+
+function CalendarPage({ profile, schedule, onWeek, onAdd, onEditSchedule, editing, busy, error, onDelete }: { profile:ContentProfile|undefined; schedule: Schedule | null; onWeek: (date: string) => void; onAdd: OpenPublication; editing: boolean; busy: boolean; error: string; onDelete: (item: Publication) => void; onEditSchedule: () => void }) {
   const [platform, setPlatform] = useState("all");
   const [status, setStatus] = useState("all");
   const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState<SocialSelection | null>(null);
   const [showTemplates, setShowTemplates] = useState(true);
   const [view, setView] = useState<"week" | "agenda">("week");
   if (!schedule) return <div className="loading-panel">Takvim yükleniyor…</div>;
@@ -230,14 +297,26 @@ function CalendarPage({ profile, schedule, onWeek, onAdd, onEditSchedule }: { pr
   const publications = schedule.publications.filter(p=>p.status!=="cancelled");
   const published = publications.filter(p=>p.status==="published").length;
   const entries = (day:string) => calendarEntries(schedule.slots, publications, {day, platform, status, query, showTemplates});
+  const activeGroup = selected && groupDay(selected.day, entries(selected.day)).find(
+    (card): card is SocialGroup => 'rows' in card && card.platform === selected.platform && card.kind === selected.kind
+  );
   return <div className="page-stack calendar-page">
+    {selected && !editing && <SocialSheet group={activeGroup || { ...selected, rows: [] }} onAdd={(slot, item, preset) => {
+        if (preset) setSelected(preset);
+        onAdd(slot, item, preset);
+      }}
+      close={() => setSelected(null)} busy={busy} error={error} onDelete={onDelete}/>}
     <div className="calendar-toolbar"><div><h2>{shortDate(schedule.monday)} — {trDate(days[6])}</h2><p className="calendar-summary"><span>{publications.length} içerik</span><span className="summary-dot"/>{published} yayında<span className="summary-dot"/>{publications.length-published} planlı</p></div><div className="toolbar-buttons"><Button variant="outline" size="sm" onClick={onEditSchedule}><SlidersHorizontal size={16}/>Haftalık düzen</Button><div className="week-navigation"><button onClick={()=>onWeek(shiftDate(schedule.monday,-7))} aria-label="Önceki hafta"><ChevronLeft size={18}/></button><button onClick={()=>onWeek(todayIstanbul())}>Bu hafta</button><button onClick={()=>onWeek(shiftDate(schedule.monday,7))} aria-label="Sonraki hafta"><ChevronRight size={18}/></button></div></div></div>
     {schedule.enabled===false && <div className="date-warning">Haftalık düzen duraklatıldı. Kayıtların korunuyor; “Haftalık düzen” üzerinden yeniden etkinleştirebilirsin.</div>}
     <section className="planner" aria-label="Yayın planı">
       <div className="planner-controls"><div className="platform-filters" aria-label="Platform filtresi"><button aria-pressed={platform==="all"} onClick={()=>setPlatform("all")}>Tüm kanallar</button>{platforms.map(p=><button key={p} aria-label={p} className={p.toLowerCase()} aria-pressed={platform===p} onClick={()=>setPlatform(p)}><PlatformIcon platform={p}/><span>{p}</span></button>)}</div><div className="view-switch" aria-label="Takvim görünümü"><button aria-pressed={view==="week"} onClick={()=>setView("week")}><LayoutGrid size={15}/>Hafta</button><button aria-pressed={view==="agenda"} onClick={()=>setView("agenda")}><List size={16}/>Liste</button></div></div>
       <div className="planner-filter-row"><label className="planner-search"><Search size={16}/><input aria-label="Takvimde ara" placeholder="İçerik veya sponsor ara…" value={query} onChange={e=>setQuery(e.target.value)}/></label><div className="planner-filter-options"><select aria-label="Yayın durumu" value={status} onChange={e=>setStatus(e.target.value)}><option value="all">Tüm durumlar</option><option value="planned">Planlı</option><option value="published">Yayında</option></select><label className="template-toggle"><input type="checkbox" checked={showTemplates} onChange={e=>setShowTemplates(e.target.checked)}/>Boş yuvalar</label></div></div>
       <div className={`planner-days ${view}`}>
-        {days.map((day,index)=>{const rows=entries(day);const isToday=day===todayIstanbul();return <section className={`planner-day ${isToday?"is-today":""}`} key={day} aria-label={trDate(day)}><header className="planner-day-head"><span>{DAYS[index]}</span><div><strong>{Number(day.slice(-2))}</strong>{isToday?<span className="today-label">Bugün</span>:<small>{rows.filter(r=>r.item).length} içerik</small>}</div></header><div className="planner-day-content">{rows.length?rows.map(({slot,item})=>{const channel=item?.platform||slot!.platform;return <button key={item?.id||slot!.id} className={`publication-card ${channel.toLowerCase()} ${item?.status||"template"}`} onClick={()=>onAdd(slot,item)}><span className="publication-card-top"><span className="channel-icon"><PlatformIcon platform={channel}/></span><span>{channel}</span><span className="card-time">{calendarTime({item,slot})||"—"}</span></span><span className="publication-format">{FORMAT_LABELS[item?.format||slot!.format]||item?.format||slot?.format}</span><strong>{item?.title||slot?.label}</strong>{item?.sponsor_name&&<span className="card-sponsor"><CircleDollarSign size={12}/>{item.sponsor_name}</span>}<span className={`card-status ${item?.status||"template"}`}>{item?(item.status==="published"?"Yayında":"Planlı"):<><Plus size={12}/>İçerik planla</>}</span>{item?.status==="published"&&<span className="actual-time">Paylaşıldı: {item.published_date?shortDate(item.published_date):"Tarih belirtilmedi"}{item.published_time?` · ${item.published_time}`:" · Saat belirtilmedi"}</span>}</button>;}):<div className="day-empty">{query||platform!=="all"||status!=="all"?"Eşleşen içerik yok":"Planlanmış içerik yok"}</div>}</div></section>;})}
+        {days.map((day,index)=>{const rows=entries(day);const isToday=day===todayIstanbul();return <section className={`planner-day ${isToday?"is-today":""}`} key={day} aria-label={trDate(day)}><header className="planner-day-head"><span>{DAYS[index]}</span><div><strong>{Number(day.slice(-2))}</strong>{isToday?<span className="today-label">Bugün</span>:<small>{rows.filter(r=>r.item).length} içerik</small>}</div></header><div className="planner-day-content">{rows.length?groupDay(day, rows).map(card => {
+          if ('rows' in card) return <GroupCard key={card.platform + ':' + card.kind} group={card}
+            open={() => setSelected({ day, platform: card.platform, kind: card.kind })}/>;
+          const {slot, item} = card;
+          const channel=item?.platform||slot!.platform;return <button key={item?.id||slot!.id} className={`publication-card ${channel.toLowerCase()} ${item?.status||"template"}`} onClick={()=>onAdd(slot,item)}><span className="publication-card-top"><span className="channel-icon"><PlatformIcon platform={channel}/></span><span>{channel}</span><span className="card-time">{calendarTime({item,slot})||"—"}</span></span><span className="publication-format">{FORMAT_LABELS[item?.format||slot!.format]||item?.format||slot?.format}</span><strong>{item?.title||slot?.label}</strong>{item?.sponsor_name&&<span className="card-sponsor"><CircleDollarSign size={12}/>{item.sponsor_name}</span>}<span className={`card-status ${item?.status||"template"}`}>{item?(item.status==="published"?"Yayında":"Planlı"):<><Plus size={12}/>İçerik planla</>}</span>{item?.status==="published"&&<span className="actual-time">Paylaşıldı: {item.published_date?shortDate(item.published_date):"Tarih belirtilmedi"}{item.published_time?` · ${item.published_time}`:" · Saat belirtilmedi"}</span>}</button>;}):<div className="day-empty">{query||platform!=="all"||status!=="all"?"Eşleşen içerik yok":"Planlanmış içerik yok"}</div>}</div></section>;})}
       </div>
       <footer className="planner-footer"><span><span className="legend-dot"/>Planlı <span className="legend-dot live"/>Yayında <span className="legend-dot template"/>Boş yuva</span><span>Türkiye saati · UTC+3</span></footer>
     </section>
@@ -278,31 +357,35 @@ function SponsorForm({ sponsor, busy, onSubmit }: { sponsor: Sponsor | null; bus
   return <form className="form-stack" onSubmit={(e) => { e.preventDefault(); void onSubmit({ name, website_url: website, logo_url: logo, notes }); }}><Field label="Marka adı *"><Input value={name} onChange={(e) => setName(e.target.value)} required placeholder="Örn. Acme" /></Field><Field label="Web sitesi"><Input type="url" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://" /></Field><Field label="Logo bağlantısı"><Input type={logo.startsWith("/") ? "text" : "url"} value={logo} onChange={(e) => setLogo(e.target.value)} placeholder="https://.../logo.png" /></Field><Field label="Not"><Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Sponsorla ilgili kısa notlar" rows={4} /></Field><Button type="submit" disabled={busy} className="full-button">{busy ? "Kaydediliyor…" : "Kaydet"}</Button></form>;
 }
 
-function PublicationForm({ profiles, defaultProfile, sponsors, slot, item, defaultSponsor, busy, onSubmit, onDelete }: { profiles: ContentProfile[]; defaultProfile:string; sponsors: Sponsor[]; slot: Slot | null; item: Publication | null; defaultSponsor: string | null; busy: boolean; onSubmit: (data: unknown) => Promise<void>; onDelete?: () => void }) {
+function PublicationForm({ preset, profiles, defaultProfile, sponsors, slot, item, defaultSponsor, busy, onSubmit, onDelete }: { preset?: SocialSelection; profiles: ContentProfile[]; defaultProfile:string; sponsors: Sponsor[]; slot: Slot | null; item: Publication | null; defaultSponsor: string | null; busy: boolean; onSubmit: (data: unknown) => Promise<void>; onDelete?: () => void }) {
   const [contentProfile,setContentProfile]=useState(item?.profile_id||defaultProfile);
-  const [title, setTitle] = useState(item?.title || ""); const [date, setDate] = useState(item?.planned_date || slot?.date || todayIstanbul());
-  const [platform, setPlatform] = useState(item?.platform || slot?.platform || "YouTube"); const [format, setFormat] = useState(item?.format || slot?.format || "long");
+  const [title, setTitle] = useState(item?.title || ""); const [date, setDate] = useState(item?.planned_date || slot?.date || preset?.day || todayIstanbul());
+  const [platform, setPlatform] = useState(item?.platform || slot?.platform || preset?.platform || "YouTube"); const [format, setFormat] = useState(item && isComment(item) ? "comment" : item?.format || slot?.format || preset?.kind || "long");
   const [sponsorId, setSponsorId] = useState(item?.sponsor_id || defaultSponsor || ""); const [fee, setFee] = useState(item ? (item.fee_minor / 100).toString() : "0");
   const [currency, setCurrency] = useState<Currency>(item?.currency || "TRY"); const [status, setStatus] = useState(item?.status || "planned");
   const [plannedTime,setPlannedTime]=useState(item ? item.planned_time || '' : slot?.time || '');
   const [publishedTime,setPublishedTime]=useState(item?.published_time || '');
-  const [publishedDate, setPublishedDate] = useState(item?.published_date || item?.planned_date || slot?.date || todayIstanbul());
+  const [publishedDate, setPublishedDate] = useState(item?.published_date || item?.planned_date || slot?.date || preset?.day || todayIstanbul());
   const [url, setUrl] = useState(item?.url || ""); const [notes, setNotes] = useState(item?.notes || "");
   const [reviewStatus,setReviewStatus] = useState(item?.review_status || "none");
+  const comment = format === "comment";
+  // Keep legacy storage on unrelated edits, even when the form displays "Yorum".
+  const storedFormat = item && comment && platform === item.platform && isComment({ ...item, title }) ? item.format : format;
   const lockedSlotId = item?.slot_id || slot?.id || null;
-  return <form className="form-stack" onSubmit={(e) => { e.preventDefault(); void onSubmit({ profile_id:contentProfile, review_status: reviewStatus, title, planned_date: date, planned_time:plannedTime||null, published_time:status==="published"?publishedTime||null:null, published_date: status === "published" ? publishedDate : null, platform, format, slot_id: lockedSlotId && date === (item?.planned_date || slot?.date) ? lockedSlotId : null, sponsor_id: sponsorId || null, fee_minor: sponsorId ? parseAmount(fee) : 0, currency, status, url: url || null, notes }); }}>
+  return <form className="form-stack" onSubmit={(e) => { e.preventDefault(); void onSubmit({ profile_id:contentProfile, review_status: reviewStatus, title, planned_date: date, planned_time:plannedTime||null, published_time:status==="published"?publishedTime||null:null, published_date: status === "published" ? publishedDate : null, platform, format: storedFormat, allow_extra: isSocialChannel(platform), slot_id: lockedSlotId && date === (item?.planned_date || slot?.date) ? lockedSlotId : null, sponsor_id: sponsorId || null, fee_minor: sponsorId ? parseAmount(fee) : 0, currency, status, url: url || null, notes }); }}>
     <div className="form-section-heading"><h3>İçerik bilgileri</h3><p>Profil, başlık ve yayın planı.</p></div><div className="field"><label htmlFor="publication-profile">İçerik profili</label><select id="publication-profile" value={contentProfile} onChange={e=>setContentProfile(e.target.value)}>{profiles.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
     {slot && <div className="selected-slot"><CalendarDays size={17} /> {slot.platform} · {slot.label} · {trDate(slot.date)}{slot.time && ` · ${slot.time}`}</div>}
-    <Field label="İçerik başlığı *"><Input value={title} onChange={(e) => setTitle(e.target.value)} required placeholder="Video veya paylaşım başlığı" /></Field>
+    <Field label={comment ? "Yorum başlığı *" : "İçerik başlığı *"}><Input value={title} maxLength={240} onChange={(e) => setTitle(e.target.value)} required placeholder={comment ? "Kime veya hangi gönderiye yanıt verdin?" : "Video veya paylaşım başlığı"} /></Field>
     <div className="form-row"><Field label="Planlanan yayın tarihi *"><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></Field><Field label="Durum"><select value={status} onChange={(e) => setStatus(e.target.value as Publication["status"])}><option value="planned">Planlandı</option><option value="published">Yayında</option><option value="cancelled">İptal</option></select></Field></div>
     <div className="field"><label htmlFor="planned-time">Planlanan yayın saati</label><Input id="planned-time" type="time" value={plannedTime} onChange={e=>setPlannedTime(e.target.value)}/><small className="muted">Türkiye saati (UTC+3). Bilinmiyorsa boş bırakabilirsin.</small></div>
     {lockedSlotId && date !== (item?.planned_date || slot?.date) && <div className="date-warning">Tarihe, platforma ve formata uyan haftalık yayın yuvası kaydederken otomatik seçilir.</div>}
     {status === "published" && <div className="form-row"><Field label="Gerçek yayın tarihi *"><Input type="date" value={publishedDate} onChange={(e) => setPublishedDate(e.target.value)} required /></Field><div className="field"><label htmlFor="published-time">Gerçek yayın saati</label><Input id="published-time" type="time" value={publishedTime} onChange={e=>setPublishedTime(e.target.value)}/></div></div>}
-    <div className="form-row"><Field label="Platform"><select value={platform} onChange={(e) => { setPlatform(e.target.value); if (e.target.value === "Reddit") setFormat("post"); }} ><option>YouTube</option><option>Instagram</option><option>TikTok</option><option>LinkedIn</option><option>X</option><option>Substack</option><option>Reddit</option></select></Field><Field label="Format"><select value={format} onChange={(e) => setFormat(e.target.value)} >{["long", "short", "reel", "tiktok", "teaser", "carousel", "tip", "post", "article", "newsletter", "other"].map((v) => <option key={v} value={v}>{FORMAT_LABELS[v]||v}</option>)}</select></Field></div>
+    <div className="form-row"><Field label="Platform"><select value={platform} onChange={(e) => { setPlatform(e.target.value); if (isSocialChannel(e.target.value)) setFormat(format === "comment" ? "comment" : "post");
+      else if (format === "comment") setFormat("post"); }} ><option>YouTube</option><option>Instagram</option><option>TikTok</option><option>LinkedIn</option><option>X</option><option>Substack</option><option>Reddit</option></select></Field><Field label="Format"><select value={format} onChange={(e) => setFormat(e.target.value)} >{["long", "short", "reel", "tiktok", "teaser", "carousel", "tip", "post", ...(isSocialChannel(platform) ? ["comment"] : []), "article", "newsletter", "other"].map((v) => <option key={v} value={v}>{FORMAT_LABELS[v]||v}</option>)}</select></Field></div>
     <div className="form-section-heading"><h3>İş birliği</h3><p>Organik içerik veya sponsorlu yayın.</p></div><Field label="Sponsor"><select value={sponsorId} onChange={(e) => setSponsorId(e.target.value)}><option value="">Organik içerik</option>{item?.sponsor_id && !sponsors.some((s) => s.id === item.sponsor_id) && <option value={item.sponsor_id}>{item.sponsor_name || "Kaldırılmış sponsor"}</option>}{sponsors.map((s) => <option value={s.id} key={s.id}>{s.name}</option>)}</select></Field>
     {sponsorId && <div className="form-row"><Field label="Video başına ücret"><Input inputMode="decimal" value={fee} onChange={(e) => setFee(e.target.value)} placeholder="0,00" /></Field><Field label="Para birimi"><select value={currency} onChange={(e) => setCurrency(e.target.value as Currency)}><option value="TRY">TL</option><option value="USD">USD</option></select></Field></div>}
     {sponsorId && <Field label="Kazanç onayı"><select value={reviewStatus} onChange={e=>setReviewStatus(e.target.value as typeof reviewStatus)}><option value="none">Standart ödeme takibi</option><option value="upcoming">Onaya gönderilecek</option><option value="review">Ödeme incelemesinde</option><option value="approved">Onaylandı</option></select></Field>}
-    <div className="form-section-heading"><h3>Bağlantı ve notlar</h3></div><Field label="Yayın bağlantısı"><Input type="url" value={url} onChange={(e) => setUrl(e.target.value)}  placeholder="https://" /></Field><Field label="Not"><Textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} /></Field><div className="form-actions"><Button type="submit" disabled={busy} className="full-button">{busy ? "Kaydediliyor…" : "İçeriği kaydet"}</Button>{item && onDelete && <button type="button" className="delete-link" disabled={busy} onClick={onDelete}><Trash2 size={15} /> İçeriği kaldır</button>}</div>
+    <div className="form-section-heading"><h3>Bağlantı ve notlar</h3></div><Field label={comment ? "Yorum veya gönderi bağlantısı" : "Yayın bağlantısı"}><Input type="url" value={url} onChange={(e) => setUrl(e.target.value)}  placeholder="https://" /></Field><Field label={comment ? "Yorum metni ve notlar" : "Not"}><Textarea rows={comment ? 5 : 3} value={notes} onChange={(e) => setNotes(e.target.value)} /></Field><div className="form-actions"><Button type="submit" disabled={busy} className="full-button">{busy ? "Kaydediliyor…" : "İçeriği kaydet"}</Button>{item && onDelete && <button type="button" className="delete-link" disabled={busy} onClick={onDelete}><Trash2 size={15} /> İçeriği kaldır</button>}</div>
   </form>;
 }
 

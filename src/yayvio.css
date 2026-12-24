@@ -215,3 +215,39 @@ a { color:#1746cb; }
 .publication-card.reddit,.channel-metric.reddit{--channel:#e65a2e;}
 .platform-dot.reddit{background:#e65a2e;}
 .platform-filters button.reddit[aria-pressed=true],.platform-picker button.reddit.active{color:#b84720;background:#fff3ed;border-color:#f2c5b4;}
+
+/* Daily groups keep individual entries in the side sheet. */
+.social-card { gap:7px; min-width:0; }
+.social-card .publication-card-top { color:#44546d; font-size:10px; }
+.social-card .social-arrow { margin-left:auto; color:#8291aa; }
+.social-count { display:flex; align-items:center; justify-content:space-between; gap:3px; flex-wrap:wrap; }
+.social-count b { background:#edf2fb; color:#364c70; font-size:11px; line-height:20px; min-width:20px; padding:0 5px; border-radius:6px; text-align:center; font-variant-numeric:tabular-nums; }
+.social-totals { display:flex; flex-wrap:wrap; gap:4px 8px; color:#2552bc; font-size:10px; line-height:1.5; }
+.social-totals span { display:inline-flex; align-items:center; gap:4px; }
+.social-totals span::before { content:""; border-radius:50%; width:5px; height:5px; background:currentColor; }
+.social-totals .published { color:#217452; }
+.social-totals .empty { color:#687a96; }
+.social-totals .empty::before { background:none; border:1px solid currentColor; }
+.social-actions { display:flex; gap:9px; flex-wrap:wrap; padding:0 0 16px; }
+.social-entries { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+.social-entries li { overflow-wrap:anywhere; border:1px solid #dfe6f2; border-radius:14px; padding:16px; box-shadow:0 2px 5px #14213b04; }
+.social-entries strong { display:block; font-size:15px; font-weight:600; letter-spacing:-.02em; line-height:1.45; margin:10px 0 6px; }
+.social-entries p { white-space:pre-wrap; font-size:13px; line-height:1.6; color:#526480; margin:0 0 8px; }
+.social-meta,.social-tools,.social-tools button,.social-tools a,.social-vacancy button { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+.social-meta,.social-entries small,.social-vacancy time { font-size:11px; color:#64748b; font-variant-numeric:tabular-nums; }
+.social-meta .card-status { font-size:11px; }
+.social-meta span:last-child,.social-vacancy time { margin-left:auto; }
+.social-tools { margin-top:12px; border-top:1px solid #edf0f6; padding-top:9px; justify-content:flex-end; gap:6px 12px; }
+.social-tools button,.social-tools a,.social-vacancy button { border:0; background:none; font-size:12px; color:#415777; padding:4px 0; min-height:32px; font-weight:550; }
+.social-tools a { color:#245bff; margin-right:auto; }
+.social-tools .social-remove { color:#b23d4d; }
+.social-tools button:hover,.social-tools a:hover { text-decoration:underline; }
+.social-entries .social-vacancy { border-style:dashed; background:#f8faff; padding:10px 16px; }
+.social-vacancy button { width:100%; text-align:left; flex-wrap:nowrap; }
+.social-vacancy svg { color:#245bff; flex-shrink:0; }
+@media(max-width:600px) {
+  .social-entries li { padding:12px; }
+  .social-tools button,.social-tools a { min-height:40px; }
+  .social-tools { gap:4px 10px; }
+  .social-actions button { flex:auto; }
+}

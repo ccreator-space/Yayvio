@@ -25,6 +25,17 @@ test('timed slots distinguish morning/evening posts, preserve actual times, and 
  const read=(id:string)=>db.prepare('SELECT * FROM publications WHERE id=?').get(id) as Record<string,unknown>;
  assert.equal(read(firstId).planned_time,'09:00');assert.equal(read(secondId).slot_id,'pm');
  assert.equal((await req('/publications',{...video,planned_time:'18:30'})).status,409);
+ const extra={...video,planned_time:'18:30',allow_extra:true,title:'Another post'};
+ const additional=await req('/publications',extra);
+ assert.equal(additional.status,201);
+ const extraId=(await additional.json()).id;
+ assert.equal(read(extraId).slot_id,null);
+ assert.equal((await req('/publications',{...extra,slot_id:'pm'})).status,409);
+ assert.equal((await req('/publications/'+extraId,{...extra,title:'Edited'},'PATCH')).status,200);
+ assert.equal(read(secondId).title,'Post');
+ assert.equal((await app.request('/api/publications/'+extraId,{headers:{cookie},method:'DELETE'})).status,200);
+ assert.ok(read(extraId).deleted_at);
+ assert.equal(read(secondId).deleted_at,null);
  const unspecified=await req('/publications',video);assert.equal(unspecified.status,201);const unspecifiedId=(await unspecified.json()).id;
  assert.equal(read(unspecifiedId).slot_id,null);assert.equal(read(unspecifiedId).planned_time,null);
  assert.equal((await req('/publications',{...video,planned_time:'25:00'})).status,400);
